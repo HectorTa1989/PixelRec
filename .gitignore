@@ -1,0 +1,109 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv
+*.egg-info/
+dist/
+build/
+*.egg
+.pytest_cache/
+.coverage
+htmlcov/
+*.cover
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+backend/.env
+
+# Electron build artifacts
+desktop/dist/
+desktop/out/
+desktop/build/
+desktop/.vite/
+desktop/.electron-vite/
+desktop/release/
+desktop/*.dmg
+desktop/*.exe
+desktop/*.AppImage
+desktop/*.snap
+desktop/*.deb
+desktop/*.rpm
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+backend/logs/
+*.log.*
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop/.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+.cache/
+.parcel-cache/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Media files (recordings)
+desktop/recordings/
+*.mp4
+*.webm
+*.mov
+*.avi
+*.mkv
+
+# Agent
+.agent/
+
+# Devin
+.devin/
+
+# Scripts
+Scripts/
