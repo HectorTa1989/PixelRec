@@ -1,0 +1,49 @@
+# PixelRec Backend — Python dependencies
+# Install: pip install -r requirements.txt
+
+# Web framework
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+
+# Database
+sqlalchemy[asyncio]==2.0.36
+asyncpg==0.30.0
+alembic==1.14.0
+
+# Auth
+bcrypt==4.2.1
+PyJWT==2.10.1
+python-multipart==0.0.19
+
+# HTTP client
+httpx==0.28.1
+
+# Redis (queue + pub/sub)
+redis[asyncio]==5.2.1
+
+# Storage (S3 / Cloudflare R2)
+boto3==1.35.84
+
+# Image processing (thumbnail generation, frame analysis)
+Pillow==11.0.0
+numpy==2.2.0
+
+# Validation
+pydantic[email]==2.10.3
+
+# Async file I/O
+aiofiles==24.1.0
+
+# Rate limiting
+slowapi==0.1.9
+
+# Error monitoring
+sentry-sdk[fastapi]==2.19.2
+
+# Optional: local TTS fallback
+# pyttsx3==2.98
+
+# Dev / testing
+pytest==8.3.4
+pytest-asyncio==0.25.0
+httpx==0.28.1
