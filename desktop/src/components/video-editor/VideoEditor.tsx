@@ -1,5 +1,4 @@
 import {
-	BookmarkSimple,
 	Check,
 	CaretDown as ChevronDown,
 	ClosedCaptioning,
@@ -24,6 +23,10 @@ import {
 	SpeakerHigh as Volume2,
 	SpeakerX as VolumeX,
 	MagicWand as WandSparkles,
+	Keyboard,
+	Lightning,
+	Bookmark,
+	BookmarkSimple,
 	X,
 	MagnifyingGlassPlus as ZoomIn,
 	Palette,
@@ -215,6 +218,7 @@ import {
 	type ZoomDepth,
 	type ZoomFocus,
 	type ZoomMode,
+	type Rotation3DPreset,
 	type ZoomMotionBlurTuning,
 	type ZoomRegion,
 	type ZoomTransitionEasing,
@@ -490,6 +494,7 @@ export default function VideoEditor() {
 		initialEditorPreferences.cursorClickBounceDuration,
 	);
 	const [cursorSway, setCursorSway] = useState(initialEditorPreferences.cursorSway);
+	const [cursorClipToBounds, setCursorClipToBounds] = useState(false);
 	const [borderRadius, setBorderRadius] = useState(initialEditorPreferences.borderRadius);
 	const [padding, setPadding] = useState(initialEditorPreferences.padding);
 	const [frame, setFrame] = useState<string | null>(initialEditorPreferences.frame);
@@ -598,6 +603,24 @@ export default function VideoEditor() {
 		initialEditorPreferences.gifFrameRate,
 	);
 	const [gifLoop, setGifLoop] = useState(initialEditorPreferences.gifLoop);
+	const [showPixelRecWatermark, setShowPixelRecWatermark] = useState(false);
+	const [keystrokeConfig, setKeystrokeConfig] = useState<import('./videoPlayback/keystrokeOverlay').KeystrokeOverlayConfig>({
+		enabled: false,
+		position: "bottom-left" as const,
+		displayDurationMs: 1200,
+		fontSize: 14,
+		opacity: 0.9,
+	});
+	const [_keystrokeEvents, setKeystrokeEvents] = useState<import('./videoPlayback/keystrokeOverlay').KeystrokeEvent[]>([]);
+	const [zeroEditConfig, setZeroEditConfig] = useState<import('./panels/ZeroEditModePanel').ZeroEditConfig>({
+		enabled: false,
+		autoTrim: true,
+		autoBrand: true,
+		autoZoom: true,
+		autoExport: false,
+	});
+	const [isZeroEditApplying, setIsZeroEditApplying] = useState(false);
+	const [projectSnapshots, setProjectSnapshots] = useState<import('./projectPersistence').ProjectSnapshot[]>([]);
 	const [gifSizePreset, setGifSizePreset] = useState<GifSizePreset>(
 		initialEditorPreferences.gifSizePreset,
 	);
@@ -1592,6 +1615,48 @@ export default function VideoEditor() {
 				label: "Brand",
 				icon: (props: { className?: string }) => (
 					<Palette weight="regular" {...props} />
+				),
+			},
+			{
+				id: "pixelrec-chapters" as const,
+				label: "Chap",
+				icon: (props: { className?: string }) => (
+					<BookmarkSimple weight="regular" {...props} />
+				),
+			},
+			{
+				id: "pixelrec-zero-edit" as const,
+				label: "Quick",
+				icon: (props: { className?: string }) => (
+					<Lightning weight="fill" {...props} />
+				),
+			},
+			{
+				id: "pixelrec-snapshots" as const,
+				label: "Saves",
+				icon: (props: { className?: string }) => (
+					<Bookmark weight="regular" {...props} />
+				),
+			},
+			{
+				id: "pixelrec-keystroke" as const,
+				label: "Keys",
+				icon: (props: { className?: string }) => (
+					<Keyboard weight="regular" {...props} />
+				),
+			},
+			{
+				id: "pixelrec-trim" as const,
+				label: "Trim",
+				icon: (props: { className?: string }) => (
+					<Scissors weight="regular" {...props} />
+				),
+			},
+			{
+				id: "pixelrec-thumbnail" as const,
+				label: "Thumb",
+				icon: (props: { className?: string }) => (
+					<PhCamera weight="regular" {...props} />
 				),
 			},
 			{
@@ -3625,6 +3690,32 @@ export default function VideoEditor() {
 		[selectedZoomId],
 	);
 
+	const handleZoomRotationPresetChange = useCallback(
+		(preset: Rotation3DPreset) => {
+			if (!selectedZoomId) return;
+			setZoomRegions((prev) =>
+				prev.map((r) =>
+					r.id === selectedZoomId ? { ...r, rotationPreset: preset } : r,
+				),
+			);
+		},
+		[selectedZoomId],
+	);
+
+	const handleZoomCustomScaleChange = useCallback(
+		(scale: number | null) => {
+			if (!selectedZoomId) return;
+			setZoomRegions((prev) =>
+				prev.map((r) =>
+					r.id === selectedZoomId
+						? { ...r, customScale: scale ?? undefined }
+						: r,
+				),
+			);
+		},
+		[selectedZoomId],
+	);
+
 	const handleZoomDelete = useCallback(
 		(id: string) => {
 			setZoomRegions((prev) => prev.filter((region) => region.id !== id));
@@ -4468,6 +4559,7 @@ export default function VideoEditor() {
 						cursorClickBounceDuration,
 						cursorSway,
 						frame,
+					showPixelRecWatermark,
 						audioRegions,
 						clipRegions,
 						sourceAudioFallbackPaths: audio.sourceAudioFallbackPaths,
@@ -5714,6 +5806,8 @@ export default function VideoEditor() {
 									mp4OutputDimensions={mp4OutputDimensions}
 									gifOutputDimensions={gifOutputDimensions}
 									onExport={handleStartExportFromDropdown}
+									showWatermark={showPixelRecWatermark}
+									onShowWatermarkChange={setShowPixelRecWatermark}
 									className="shadow-2xl"
 								/>
 							)}
@@ -5833,6 +5927,22 @@ export default function VideoEditor() {
 								}
 								onZoomModeChange={(mode) =>
 									selectedZoomId && handleZoomModeChange(mode)
+								}
+								selectedZoomRotationPreset={
+									selectedZoomId
+										? (zoomRegions.find((z) => z.id === selectedZoomId)?.rotationPreset ?? "flat")
+										: null
+								}
+								onZoomRotationPresetChange={(preset) =>
+									selectedZoomId && handleZoomRotationPresetChange(preset)
+								}
+								selectedZoomCustomScale={
+									selectedZoomId
+										? (zoomRegions.find((z) => z.id === selectedZoomId)?.customScale ?? null)
+										: null
+								}
+								onZoomCustomScaleChange={(scale) =>
+									selectedZoomId && handleZoomCustomScaleChange(scale)
 								}
 								onZoomDelete={handleZoomDelete}
 								selectedClipId={selectedClipId}
@@ -5971,6 +6081,8 @@ export default function VideoEditor() {
 								onCursorClickBounceDurationChange={setCursorClickBounceDuration}
 								cursorSway={cursorSway}
 								onCursorSwayChange={setCursorSway}
+							cursorClipToBounds={cursorClipToBounds}
+							onCursorClipToBoundsChange={setCursorClipToBounds}
 								borderRadius={borderRadius}
 								onBorderRadiusChange={setBorderRadius}
 								webcam={webcam}
@@ -6027,7 +6139,37 @@ export default function VideoEditor() {
 								}
 								pixelCloudRecordingId={pixelCloudRecordingId}
 								onPixelRecordingIdReady={setPixelCloudRecordingId}
-								onPixelExportWithPreset={(preset) => {
+								onApplySpeedRegions={(regions) => {
+								regions.forEach((r) => {
+									const id = `trim-${r.startMs}-${r.endMs}`;
+									setClipRegions((prev) =>
+										prev.some((c) => c.id === id)
+											? prev
+											: [...prev, { id, startMs: r.startMs, endMs: r.endMs, speed: r.speed, muted: r.speed >= 4, showSourceAudio: false }]
+									);
+								});
+							}}
+							pixelCursorTelemetry={cursorTelemetry}
+							pixelPreviewCanvas={videoPlaybackRef.current?.app?.canvas as HTMLCanvasElement | null}
+							pixelSeekTo={(ms) => { if (videoPlaybackRef.current?.video) videoPlaybackRef.current.video.currentTime = ms / 1000; }}
+							keystrokeConfig={keystrokeConfig}
+							onKeystrokeConfigChange={setKeystrokeConfig}
+							onKeystrokeEventsChange={setKeystrokeEvents}
+							zeroEditConfig={zeroEditConfig}
+							onZeroEditConfigChange={setZeroEditConfig}
+							isZeroEditApplying={isZeroEditApplying}
+							onZeroEditApplyNow={() => {
+								setIsZeroEditApplying(true);
+								setTimeout(() => setIsZeroEditApplying(false), 1500);
+							}}
+							pixelProjectId={videoSourcePath ?? undefined}
+							pixelVideoPath={videoPath ?? undefined}
+							projectSnapshots={projectSnapshots}
+							onProjectSnapshotsChange={setProjectSnapshots}
+							onRestoreSnapshot={async (snap) => {
+								await applyLoadedProject(snap.project, null);
+							}}
+							onPixelExportWithPreset={(preset) => {
 									// Map SocialExportPreset → Recordly's existing export path
 									// aspectRatio comes from the preset; trigger the standard export flow
 									// with overridden dimensions and FFmpeg args
@@ -6120,6 +6262,12 @@ export default function VideoEditor() {
 												videoPlaybackRef,
 												shouldSuspendPreviewRendering,
 												"inline",
+											)}
+											{showPixelRecWatermark && (
+												<div className="pointer-events-none absolute bottom-3 right-3 z-50 flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 backdrop-blur-sm">
+													<span className="text-[9px] font-semibold tracking-widest text-white/70 uppercase">Made with</span>
+													<span className="text-[9px] font-bold text-white">PixelRec</span>
+												</div>
 											)}
 										</div>
 									</div>

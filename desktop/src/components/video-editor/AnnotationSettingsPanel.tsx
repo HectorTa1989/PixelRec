@@ -33,7 +33,9 @@ import { cn } from "@/lib/utils";
 import { useScopedT } from "../../contexts/I18nContext";
 import { AddCustomFontDialog } from "./AddCustomFontDialog";
 import { getArrowComponent } from "./ArrowSvgs";
-import type { AnnotationRegion, AnnotationType, ArrowDirection, FigureData } from "./types";
+import { BlurTypePanel } from "./panels/BlurTypePanel";
+import { TextAnimationPicker } from "./panels/TextAnimationPicker";
+import type { AnnotationRegion, AnnotationType, ArrowDirection, BlurData, FigureData } from "./types";
 
 interface AnnotationSettingsPanelProps {
 	annotation: AnnotationRegion;
@@ -43,6 +45,7 @@ interface AnnotationSettingsPanelProps {
 	onFigureDataChange?: (figureData: FigureData) => void;
 	onBlurIntensityChange?: (intensity: number) => void;
 	onBlurColorChange?: (color: string) => void;
+	onBlurDataChange?: (data: BlurData) => void;
 	onDelete: () => void;
 }
 
@@ -67,6 +70,7 @@ export function AnnotationSettingsPanel({
 	onFigureDataChange,
 	onBlurIntensityChange,
 	onBlurColorChange,
+	onBlurDataChange,
 	onDelete,
 }: AnnotationSettingsPanelProps) {
 	const t = useScopedT("editor");
@@ -393,6 +397,12 @@ export function AnnotationSettingsPanel({
 								</ToggleGroup>
 							</div>
 
+							{/* Text animation */}
+							<TextAnimationPicker
+								value={annotation.style.textAnimation ?? "none"}
+								onChange={(anim) => onStyleChange({ textAnimation: anim })}
+							/>
+
 							{/* Colors */}
 							<div className="grid grid-cols-2 gap-4">
 								<div>
@@ -650,6 +660,11 @@ export function AnnotationSettingsPanel({
 					</TabsContent>
 
 					<TabsContent value="blur" className="mt-0 space-y-4">
+						{/* Extended blur type / shape picker */}
+						<BlurTypePanel
+							blurData={annotation.blurData ?? {}}
+							onChange={(data) => onBlurDataChange?.(data)}
+						/>
 						<div className="p-4 bg-foreground/5 rounded-xl border border-foreground/10 flex flex-col items-center">
 							<div className="w-full space-y-3">
 								<div className="flex items-center justify-between">
