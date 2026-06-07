@@ -1104,3 +1104,50 @@ export function createProjectData(
 		editor,
 	};
 }
+
+// ── Project Snapshots ─────────────────────────────────────────────────────────
+
+export interface ProjectSnapshot {
+	id: string;
+	label: string;
+	createdAt: number; // unix ms
+	project: EditorProjectData;
+}
+
+export function createProjectSnapshot(
+	label: string,
+	videoPath: string,
+	editor: Partial<ProjectEditorState>,
+	projectId?: string | null,
+): ProjectSnapshot {
+	return {
+		id: `snapshot-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+		label: label.trim() || `Snapshot ${new Date().toLocaleTimeString()}`,
+		createdAt: Date.now(),
+		project: createProjectData(videoPath, editor, projectId),
+	};
+}
+
+const SNAPSHOTS_STORAGE_KEY = "pixelrec-project-snapshots";
+
+export function loadProjectSnapshots(projectId: string): ProjectSnapshot[] {
+	try {
+		const raw = localStorage.getItem(`${SNAPSHOTS_STORAGE_KEY}:${projectId}`);
+		if (!raw) return [];
+		return JSON.parse(raw) as ProjectSnapshot[];
+	} catch {
+		return [];
+	}
+}
+
+export function saveProjectSnapshot(projectId: string, snapshot: ProjectSnapshot): void {
+	const existing = loadProjectSnapshots(projectId);
+	const updated = [snapshot, ...existing].slice(0, 20); // keep last 20
+	localStorage.setItem(`${SNAPSHOTS_STORAGE_KEY}:${projectId}`, JSON.stringify(updated));
+}
+
+export function deleteProjectSnapshot(projectId: string, snapshotId: string): void {
+	const existing = loadProjectSnapshots(projectId);
+	const updated = existing.filter((s) => s.id !== snapshotId);
+	localStorage.setItem(`${SNAPSHOTS_STORAGE_KEY}:${projectId}`, JSON.stringify(updated));
+}

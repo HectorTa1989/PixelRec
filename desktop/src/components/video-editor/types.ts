@@ -7,6 +7,110 @@ export interface ZoomFocus {
 
 export type ZoomMode = "auto" | "manual";
 
+// ── 3D rotation (cinematic tilt) ─────────────────────────────────────────────
+export interface Rotation3D {
+	rotationX: number; // degrees
+	rotationY: number; // degrees
+	rotationZ: number; // degrees
+}
+
+export type Rotation3DPreset = "flat" | "iso" | "left" | "right";
+
+export const DEFAULT_ROTATION_3D: Rotation3D = { rotationX: 0, rotationY: 0, rotationZ: 0 };
+
+/** CSS perspective distance = this factor × min(canvas width, canvas height). */
+export const ROTATION_3D_PERSPECTIVE_FACTOR = 2.6;
+
+export const ROTATION_3D_PRESETS: Record<Rotation3DPreset, Rotation3D> = {
+	flat: { rotationX: 0, rotationY: 0, rotationZ: 0 },
+	iso: { rotationX: -8, rotationY: -14, rotationZ: 0 },
+	left: { rotationX: 0, rotationY: -22, rotationZ: 0 },
+	right: { rotationX: 0, rotationY: 22, rotationZ: 0 },
+};
+
+export const ROTATION_3D_PRESET_ORDER: Rotation3DPreset[] = ["flat", "iso", "left", "right"];
+
+export function rotation3DPerspective(width: number, height: number): number {
+	return Math.min(width, height) * ROTATION_3D_PERSPECTIVE_FACTOR;
+}
+
+export function lerpRotation3D(a: Rotation3D, b: Rotation3D, t: number): Rotation3D {
+	return {
+		rotationX: a.rotationX + (b.rotationX - a.rotationX) * t,
+		rotationY: a.rotationY + (b.rotationY - a.rotationY) * t,
+		rotationZ: a.rotationZ + (b.rotationZ - a.rotationZ) * t,
+	};
+}
+
+export function getRotation3D(region: Pick<ZoomRegion, "rotationPreset">): Rotation3D {
+	if (!region.rotationPreset || region.rotationPreset === "flat") return DEFAULT_ROTATION_3D;
+	return ROTATION_3D_PRESETS[region.rotationPreset];
+}
+
+export function isRotation3DIdentity(r: Rotation3D, eps = 0.01): boolean {
+	return (
+		Math.abs(r.rotationX) < eps &&
+		Math.abs(r.rotationY) < eps &&
+		Math.abs(r.rotationZ) < eps
+	);
+}
+
+/** Minimum scale that keeps the perspective-projected corners within bounds. */
+export function computeRotation3DContainScale(
+	rot: Rotation3D,
+	width: number,
+	height: number,
+	perspective: number,
+): number {
+	const a = (rot.rotationX * Math.PI) / 180;
+	const b = (rot.rotationY * Math.PI) / 180;
+	const g = (rot.rotationZ * Math.PI) / 180;
+	const ca = Math.cos(a);
+	const sa = Math.sin(a);
+	const cb = Math.cos(b);
+	const sb = Math.sin(b);
+	const cg = Math.cos(g);
+	const sg = Math.sin(g);
+	const halfW = width / 2;
+	const halfH = height / 2;
+	const corners: Array<[number, number]> = [
+		[-halfW, -halfH],
+		[halfW, -halfH],
+		[halfW, halfH],
+		[-halfW, halfH],
+	];
+	let maxAbsX = 0;
+	let maxAbsY = 0;
+	for (const [x0, y0] of corners) {
+		let px = x0; let py = y0; let pz = 0;
+		// rotateZ
+		const zx = px * cg - py * sg;
+		const zy = px * sg + py * cg;
+		px = zx; py = zy;
+		// rotateY
+		const yx = px * cb + pz * sb;
+		const yz = -px * sb + pz * cb;
+		px = yx; pz = yz;
+		// rotateX
+		const xy = py * ca - pz * sa;
+		const xz = py * sa + pz * ca;
+		py = xy; pz = xz;
+		if (perspective > 0) {
+			const denom = perspective - pz;
+			if (denom <= 0) return 1;
+			const f = perspective / denom;
+			px *= f; py *= f;
+		}
+		if (Math.abs(px) > maxAbsX) maxAbsX = Math.abs(px);
+		if (Math.abs(py) > maxAbsY) maxAbsY = Math.abs(py);
+	}
+	if (maxAbsX === 0 || maxAbsY === 0) return 1;
+	return Math.min(halfW / maxAbsX, halfH / maxAbsY, 1);
+}
+
+export const MIN_ZOOM_SCALE = 1.1;
+export const MAX_ZOOM_SCALE = 5.0;
+
 export interface ZoomRegion {
 	id: string;
 	startMs: number;
@@ -14,6 +118,10 @@ export interface ZoomRegion {
 	depth: ZoomDepth;
 	focus: ZoomFocus;
 	mode?: ZoomMode;
+	/** Optional 3-D cinematic tilt preset applied while this zoom is active. */
+	rotationPreset?: Rotation3DPreset;
+	/** Overrides depth-based scale with a precise float (1.1–5.0). */
+	customScale?: number;
 }
 
 export interface CursorTelemetryPoint {
@@ -115,6 +223,12 @@ export type EditorEffectSection =
 	| "pixelrec-cloud"
 	| "pixelrec-brand"
 	| "pixelrec-export"
+	| "pixelrec-trim"
+	| "pixelrec-thumbnail"
+	| "pixelrec-keystroke"
+	| "pixelrec-chapters"
+	| "pixelrec-zero-edit"
+	| "pixelrec-snapshots"
 	| `ext:${string}`;
 
 export type ZoomTransitionEasing = "recordly" | "glide" | "smooth" | "snappy" | "linear";
@@ -391,6 +505,30 @@ export function trimsToClips(trims: TrimRegion[], totalDurationMs: number): Clip
 }
 
 export type AnnotationType = "text" | "image" | "figure" | "blur";
+
+// ── Blur sub-types ────────────────────────────────────────────────────────────
+export type BlurShape = "rectangle" | "oval" | "freehand";
+export type BlurType = "blur" | "mosaic";
+export type BlurFillColor = "none" | "white" | "black";
+
+export interface BlurData {
+	type?: BlurType;
+	shape?: BlurShape;
+	fillColor?: BlurFillColor;
+	freehandPoints?: Array<{ x: number; y: number }>;
+	intensity?: number;
+	blockSize?: number;
+}
+
+// ── Text animation presets ────────────────────────────────────────────────────
+export type AnnotationTextAnimation =
+	| "none"
+	| "fade"
+	| "rise"
+	| "pop"
+	| "slide-left"
+	| "typewriter"
+	| "pulse";
 export const BLUR_ANNOTATION_STRENGTH = 20;
 export const BASE_PREVIEW_WIDTH = 1920;
 export const BASE_PREVIEW_HEIGHT = 1080;
@@ -431,6 +569,7 @@ export interface AnnotationTextStyle {
 	textDecoration: "none" | "underline";
 	textAlign: "left" | "center" | "right";
 	borderRadius: number;
+	textAnimation?: AnnotationTextAnimation;
 }
 
 function getDefaultAnnotationFontFamily() {
@@ -457,6 +596,8 @@ export interface AnnotationRegion {
 	figureData?: FigureData;
 	blurIntensity?: number;
 	blurColor?: string;
+	/** Extended blur settings (type, shape, freehand points). */
+	blurData?: BlurData;
 }
 
 export const DEFAULT_ANNOTATION_POSITION: AnnotationPosition = {

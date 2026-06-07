@@ -9,6 +9,12 @@ import { clampFocusToScale } from "./focusUtils";
 import { clamp01, cubicBezier, easeOutZoom } from "./mathUtils";
 
 const CHAINED_ZOOM_PAN_GAP_MS = 1350;
+
+/** Returns the effective zoom scale for a region, respecting the optional customScale override. */
+function getEffectiveZoomScale(region: ZoomRegion): number {
+	if (region.customScale != null && region.customScale > 1) return region.customScale;
+	return ZOOM_DEPTH_SCALES[region.depth];
+}
 const CONNECTED_ZOOM_PAN_DURATION_MS = 1000;
 const ZOOM_IN_OVERLAP_MS = 1000;
 const ZOOM_ANIMATION_LEAD_MS = 200;
@@ -159,7 +165,7 @@ function getActiveRegion(
 	}
 
 	const activeRegion = activeRegions[0].region;
-	const activeScale = ZOOM_DEPTH_SCALES[activeRegion.depth];
+	const activeScale = getEffectiveZoomScale(activeRegion);
 
 	return {
 		region: {
@@ -174,7 +180,7 @@ function getActiveRegion(
 function getConnectedRegionHold(timeMs: number, connectedPairs: ConnectedRegionPair[]) {
 	for (const pair of connectedPairs) {
 		if (timeMs >= pair.transitionEnd && timeMs < pair.nextRegion.startMs) {
-			const nextScale = ZOOM_DEPTH_SCALES[pair.nextRegion.depth];
+			const nextScale = getEffectiveZoomScale(pair.nextRegion);
 			return {
 				region: {
 					...pair.nextRegion,
@@ -200,8 +206,8 @@ function getConnectedRegionTransition(connectedPairs: ConnectedRegionPair[], tim
 		const transitionProgress = easeConnectedPan(
 			clamp01((timeMs - transitionStart) / Math.max(1, transitionEnd - transitionStart)),
 		);
-		const currentScale = ZOOM_DEPTH_SCALES[currentRegion.depth];
-		const nextScale = ZOOM_DEPTH_SCALES[nextRegion.depth];
+		const currentScale = getEffectiveZoomScale(currentRegion);
+		const nextScale = getEffectiveZoomScale(nextRegion);
 		const transitionScale = lerp(currentScale, nextScale, transitionProgress);
 		const currentFocus = getResolvedFocus(currentRegion, currentScale);
 		const nextFocus = getResolvedFocus(nextRegion, nextScale);

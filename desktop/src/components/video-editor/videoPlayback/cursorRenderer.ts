@@ -106,6 +106,8 @@ export interface CursorRenderConfig {
 	sway: number;
 	/** Cursor visual style. */
 	style: CursorStyle;
+	/** Clip cursor to canvas bounds so it never overflows into the background. */
+	clipToBounds?: boolean;
 }
 
 export const DEFAULT_CURSOR_CONFIG: CursorRenderConfig = {
@@ -1258,6 +1260,10 @@ export class PixiCursorOverlay {
 
 	setSway(sway: number) {
 		this.config.sway = clamp(sway, 0, 2);
+	}
+
+	setClipToBounds(clipToBounds: boolean) {
+		this.config.clipToBounds = clipToBounds;
 	}
 
 	setStyle(style: CursorStyle) {
