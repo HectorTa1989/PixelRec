@@ -22,19 +22,19 @@
 
 .dark .launch-theme,
 .launch-theme.dark {
-	/* Dark Mode values */
-	--launch-surface: rgba(18, 18, 24, 0.97);
-	--launch-panel: rgba(18, 18, 24, 0.82);
-	--launch-border: rgba(255, 255, 255, 0.07);
-	--launch-border-strong: rgba(255, 255, 255, 0.12);
-	--launch-text: #f3f6ff;
-	--launch-text-muted: #aab3c7;
-	--launch-label: #8f99b1;
-	--launch-hover: rgba(255, 255, 255, 0.1);
-	--launch-selected: rgba(92, 153, 255, 0.22);
-	--launch-accent: #3d8bff;
+	/* Dark Mode values — Discord-like high contrast */
+	--launch-surface: rgba(24, 25, 28, 0.97);
+	--launch-panel: rgba(30, 31, 34, 0.92);
+	--launch-border: rgba(255, 255, 255, 0.1);
+	--launch-border-strong: rgba(255, 255, 255, 0.18);
+	--launch-text: #f2f3f5;
+	--launch-text-muted: #b5bac1;
+	--launch-label: #949ba4;
+	--launch-hover: rgba(255, 255, 255, 0.12);
+	--launch-selected: rgba(92, 153, 255, 0.25);
+	--launch-accent: #5b9cfa;
 	--launch-accent-soft: #dbeafe;
-	--launch-bar-bg: rgba(18, 18, 24, 0.97);
-	--launch-bar-border: rgba(255, 255, 255, 0.07);
-	--launch-bar-shadow: 0 10px 30px rgba(0, 0, 0, 0.24), 0 2px 10px rgba(0, 0, 0, 0.12);
+	--launch-bar-bg: rgba(24, 25, 28, 0.97);
+	--launch-bar-border: rgba(255, 255, 255, 0.1);
+	--launch-bar-shadow: 0 10px 30px rgba(0, 0, 0, 0.32), 0 2px 10px rgba(0, 0, 0, 0.18);
 }

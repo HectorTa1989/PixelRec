@@ -77,24 +77,24 @@
 		--slider-glow: 0 0% 0% / 0.35;
 	}
 	.dark {
-		--background: 20 14.3% 4.1%;
-		--foreground: 60 9.1% 97.8%;
-		--card: 20 14.3% 4.1%;
-		--card-foreground: 60 9.1% 97.8%;
-		--popover: 20 14.3% 4.1%;
-		--popover-foreground: 60 9.1% 97.8%;
+		--background: 228 6% 11%;
+		--foreground: 220 9% 95%;
+		--card: 228 6% 11%;
+		--card-foreground: 220 9% 95%;
+		--popover: 228 6% 11%;
+		--popover-foreground: 220 9% 95%;
 		--primary: 221 83% 53%;
 		--primary-foreground: 210 40% 98%;
-		--secondary: 12 6.5% 15.1%;
-		--secondary-foreground: 60 9.1% 97.8%;
-		--muted: 12 6.5% 15.1%;
-		--muted-foreground: 24 5.4% 63.9%;
-		--accent: 217 33% 17%;
+		--secondary: 220 6% 16%;
+		--secondary-foreground: 220 9% 95%;
+		--muted: 220 6% 16%;
+		--muted-foreground: 214 8% 72%;
+		--accent: 217 33% 22%;
 		--accent-foreground: 210 40% 98%;
-		--destructive: 0 62.8% 30.6%;
-		--destructive-foreground: 60 9.1% 97.8%;
-		--border: 12 6.5% 15.1%;
-		--input: 12 6.5% 15.1%;
+		--destructive: 0 72% 51%;
+		--destructive-foreground: 220 9% 95%;
+		--border: 220 6% 20%;
+		--input: 220 6% 20%;
 		--ring: 221 83% 53%;
 		--chart-1: 220 70% 50%;
 		--chart-2: 160 60% 45%;
@@ -102,17 +102,17 @@
 		--chart-4: 280 65% 60%;
 		--chart-5: 340 75% 55%;
 
-		/* Editor surface colors — dark mode */
-		--editor-bg: 240 6% 7%;
-		--editor-header: 240 5% 8.5%;
-		--editor-panel: 240 5% 9%;
-		--editor-surface: 240 4% 10%;
-		--editor-surface-alt: 240 5% 11%;
-		--editor-dialog: 240 10% 3%;
-		--editor-dialog-alt: 237 9% 5%;
-		--editor-timeline: 240 6% 7%;
-		--editor-row: 240 4% 10%;
-		--editor-subrow: 240 7% 15%;
+		/* Editor surface colors — dark mode (Discord-like high-contrast layers) */
+		--editor-bg: 228 6% 9%;
+		--editor-header: 228 6% 10.5%;
+		--editor-panel: 228 6% 11%;
+		--editor-surface: 228 6% 13%;
+		--editor-surface-alt: 228 6% 15%;
+		--editor-dialog: 228 6% 8%;
+		--editor-dialog-alt: 228 6% 10%;
+		--editor-timeline: 228 6% 9%;
+		--editor-row: 228 6% 12%;
+		--editor-subrow: 228 6% 16%;
 
 		/* Slider track colors — dark mode */
 		--slider-track: 0 0% 100% / 0.12;
@@ -144,6 +144,12 @@
 	body .font-mono,
 	body kbd {
 		font-family: var(--app-font-sans);
+	}
+
+	/* Native select dropdowns should follow the app's dark theme */
+	.dark select,
+	[data-theme="dark"] select {
+		color-scheme: dark;
 	}
 }
 

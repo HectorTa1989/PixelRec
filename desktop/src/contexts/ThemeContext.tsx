@@ -13,7 +13,7 @@ interface ThemeContextValue {
 	toggleTheme: () => void;
 }
 
-const THEME_STORAGE_KEY = "recordly.theme";
+const THEME_STORAGE_KEY = "pixelrec.theme";
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
@@ -31,7 +31,7 @@ export function loadThemePreference(): ThemePreference {
 	} catch {
 		// Ignore storage errors
 	}
-	return "system";
+	return "dark";
 }
 
 export function persistThemePreference(pref: ThemePreference): void {
