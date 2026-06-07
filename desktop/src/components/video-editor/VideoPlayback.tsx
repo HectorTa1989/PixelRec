@@ -48,6 +48,11 @@ import {
 	type ZoomMotionBlurTuning,
 	type ZoomRegion,
 	type ZoomTransitionEasing,
+	DEFAULT_ROTATION_3D,
+	lerpRotation3D,
+	isRotation3DIdentity,
+	getRotation3D,
+	rotation3DPerspective,
 } from "./types";
 import { DEFAULT_FOCUS } from "./videoPlayback/constants";
 import {
@@ -389,6 +394,7 @@ interface VideoPlaybackProps {
 	cursorClickBounce?: number;
 	cursorClickBounceDuration?: number;
 	cursorSway?: number;
+	cursorClipToBounds?: boolean;
 	volume?: number;
 	suspendRendering?: boolean;
 }
@@ -472,6 +478,7 @@ const VideoPlayback = forwardRef<VideoPlaybackRef, VideoPlaybackProps>(
 			cursorClickBounce = DEFAULT_CURSOR_CLICK_BOUNCE,
 			cursorClickBounceDuration = DEFAULT_CURSOR_CLICK_BOUNCE_DURATION,
 			cursorSway = DEFAULT_CURSOR_SWAY,
+			cursorClipToBounds = false,
 			volume = 1,
 			suspendRendering = false,
 		},
@@ -600,6 +607,7 @@ const VideoPlayback = forwardRef<VideoPlaybackRef, VideoPlaybackProps>(
 		const cursorClickBounceRef = useRef(cursorClickBounce);
 		const cursorClickBounceDurationRef = useRef(cursorClickBounceDuration);
 		const cursorSwayRef = useRef(cursorSway);
+		const cursorClipToBoundsRef = useRef(cursorClipToBounds);
 		const zoomMotionBlurRef = useRef(zoomMotionBlur);
 		const zoomMotionBlurTuningRef = useRef(zoomMotionBlurTuning);
 		const lastEmittedClickTimeMsRef = useRef(-1);
@@ -1656,6 +1664,11 @@ const VideoPlayback = forwardRef<VideoPlaybackRef, VideoPlaybackProps>(
 		}, [cursorSway]);
 
 		useEffect(() => {
+			cursorClipToBoundsRef.current = cursorClipToBounds;
+			cursorOverlayRef.current?.setClipToBounds(cursorClipToBounds);
+		}, [cursorClipToBounds]);
+
+		useEffect(() => {
 			const timeMs = currentTime * 1000;
 			currentTimeRef.current = timeMs;
 			const videoInfo = extensionHost.getVideoInfoSnapshot();
@@ -2360,6 +2373,26 @@ const VideoPlayback = forwardRef<VideoPlaybackRef, VideoPlaybackProps>(
 				}
 
 				applyTransform({ scale: appliedScale, x: appliedX, y: appliedY }, targetFocus);
+
+				// 3D cinematic tilt (CSS perspective on the PixiJS canvas element)
+				{
+					const targetRot = region?.rotationPreset
+						? getRotation3D(region)
+						: DEFAULT_ROTATION_3D;
+					const rot = lerpRotation3D(DEFAULT_ROTATION_3D, targetRot, strength);
+					const canvas3d = app.canvas as HTMLCanvasElement;
+					if (isRotation3DIdentity(rot)) {
+						canvas3d.style.transform = "";
+						canvas3d.style.transformOrigin = "";
+					} else {
+						const persp = rotation3DPerspective(
+							stageSizeRef.current.width,
+							stageSizeRef.current.height,
+						);
+						canvas3d.style.transformOrigin = "center center";
+						canvas3d.style.transform = `perspective(${persp}px) rotateX(${rot.rotationX}deg) rotateY(${rot.rotationY}deg) rotateZ(${rot.rotationZ}deg)`;
+					}
+				}
 
 				applyWebcamBubbleLayout(animationStateRef.current.appliedScale || 1);
 

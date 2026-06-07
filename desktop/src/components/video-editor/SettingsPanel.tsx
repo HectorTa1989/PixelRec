@@ -39,6 +39,15 @@ import { AIPanel } from "./panels/AIPanel";
 import { BrandKitPanel } from "./panels/BrandKitPanel";
 import { CloudPanel } from "./panels/CloudPanel";
 import { SocialExportPanel } from "./panels/SocialExportPanel";
+import { SmartSilenceTrimmerPanel } from "./panels/SmartSilenceTrimmerPanel";
+import { AutoThumbnailPanel } from "./panels/AutoThumbnailPanel";
+import { KeystrokePanel, DEFAULT_KEYSTROKE_CONFIG } from "./panels/KeystrokePanel";
+import { ZeroEditModePanel, DEFAULT_ZERO_EDIT_CONFIG } from "./panels/ZeroEditModePanel";
+import type { ZeroEditConfig } from "./panels/ZeroEditModePanel";
+import { ProjectSnapshotsPanel } from "./panels/ProjectSnapshotsPanel";
+import { ChaptersPanel } from "./panels/ChaptersPanel";
+import type { ProjectSnapshot } from "./projectPersistence";
+import type { KeystrokeOverlayConfig, KeystrokeEvent } from "./panels/KeystrokePanel";
 import type { SocialExportPreset } from "../../lib/exportPresets";
 import type { BuiltInWallpaper } from "@/lib/wallpapers";
 import {
@@ -77,6 +86,11 @@ import type {
 	ZoomMode,
 	ZoomMotionBlurTuning,
 	ZoomTransitionEasing,
+} from "./types";
+import {
+	ROTATION_3D_PRESET_ORDER,
+	ZOOM_DEPTH_SCALES,
+	type Rotation3DPreset,
 } from "./types";
 import {
 	DEFAULT_AUTO_CAPTION_SETTINGS,
@@ -685,6 +699,10 @@ interface SettingsPanelProps {
 	selectedZoomId?: string | null;
 	selectedZoomMode?: ZoomMode | null;
 	onZoomModeChange?: (mode: ZoomMode) => void;
+	selectedZoomRotationPreset?: Rotation3DPreset | null;
+	onZoomRotationPresetChange?: (preset: Rotation3DPreset) => void;
+	selectedZoomCustomScale?: number | null;
+	onZoomCustomScaleChange?: (scale: number | null) => void;
 	onZoomDelete?: (id: string) => void;
 	selectedClipId?: string | null;
 	selectedClipSpeed?: number | null;
@@ -779,6 +797,8 @@ interface SettingsPanelProps {
 	onCursorClickBounceDurationChange?: (duration: number) => void;
 	cursorSway?: number;
 	onCursorSwayChange?: (amount: number) => void;
+	cursorClipToBounds?: boolean;
+	onCursorClipToBoundsChange?: (clip: boolean) => void;
 	borderRadius?: number;
 	onBorderRadiusChange?: (radius: number) => void;
 	webcam?: WebcamOverlaySettings;
@@ -828,6 +848,26 @@ interface SettingsPanelProps {
 	pixelCloudRecordingId?: string;
 	onPixelRecordingIdReady?: (id: string) => void;
 	onPixelExportWithPreset?: (preset: SocialExportPreset) => void;
+	// Smart tools
+	onApplySpeedRegions?: (regions: Array<{ startMs: number; endMs: number; speed: number }>) => void;
+	pixelCursorTelemetry?: import("./types").CursorTelemetryPoint[];
+	pixelPreviewCanvas?: HTMLCanvasElement | null;
+	pixelSeekTo?: (ms: number) => void;
+	keystrokeConfig?: KeystrokeOverlayConfig;
+	onKeystrokeConfigChange?: (cfg: KeystrokeOverlayConfig) => void;
+	onKeystrokeEventsChange?: (events: KeystrokeEvent[]) => void;
+	// Zero-Edit Mode
+	zeroEditConfig?: ZeroEditConfig;
+	onZeroEditConfigChange?: (cfg: ZeroEditConfig) => void;
+	onZeroEditApplyNow?: () => void;
+	isZeroEditApplying?: boolean;
+	// Project Snapshots
+	pixelProjectId?: string;
+	pixelVideoPath?: string;
+	pixelEditorState?: import("./projectPersistence").ProjectEditorState;
+	projectSnapshots?: ProjectSnapshot[];
+	onProjectSnapshotsChange?: (snapshots: ProjectSnapshot[]) => void;
+	onRestoreSnapshot?: (snapshot: ProjectSnapshot) => void;
 }
 
 const ZOOM_DEPTH_OPTIONS: Array<{ depth: ZoomDepth; label: string }> = [
@@ -838,6 +878,13 @@ const ZOOM_DEPTH_OPTIONS: Array<{ depth: ZoomDepth; label: string }> = [
 	{ depth: 5, label: "3.5×" },
 	{ depth: 6, label: "5×" },
 ];
+
+const ROTATION_3D_PRESET_LABELS: Record<Rotation3DPreset, string> = {
+	flat: "Flat",
+	iso: "Iso",
+	left: "Left",
+	right: "Right",
+};
 
 const WEBCAM_POSITION_PRESETS: Array<{
 	preset: Exclude<WebcamPositionPreset, "custom">;
@@ -1146,6 +1193,10 @@ export function SettingsPanel({
 	selectedZoomId,
 	selectedZoomMode,
 	onZoomModeChange,
+	selectedZoomRotationPreset,
+	onZoomRotationPresetChange,
+	selectedZoomCustomScale,
+	onZoomCustomScaleChange,
 	onZoomDelete,
 	selectedClipId,
 	selectedClipSpeed,
@@ -1222,6 +1273,8 @@ export function SettingsPanel({
 	onCursorClickBounceDurationChange,
 	cursorSway = DEFAULT_CURSOR_SWAY,
 	onCursorSwayChange,
+	cursorClipToBounds = false,
+	onCursorClipToBoundsChange,
 	borderRadius = 12.5,
 	onBorderRadiusChange,
 	webcam,
@@ -1269,6 +1322,23 @@ export function SettingsPanel({
 	pixelCloudRecordingId,
 	onPixelRecordingIdReady,
 	onPixelExportWithPreset,
+	onApplySpeedRegions,
+	pixelCursorTelemetry,
+	pixelPreviewCanvas,
+	pixelSeekTo,
+	keystrokeConfig = DEFAULT_KEYSTROKE_CONFIG,
+	onKeystrokeConfigChange,
+	onKeystrokeEventsChange,
+	zeroEditConfig = DEFAULT_ZERO_EDIT_CONFIG,
+	onZeroEditConfigChange,
+	onZeroEditApplyNow,
+	isZeroEditApplying = false,
+	pixelProjectId = "",
+	pixelVideoPath = "",
+	pixelEditorState,
+	projectSnapshots = [],
+	onProjectSnapshotsChange,
+	onRestoreSnapshot,
 }: SettingsPanelProps) {
 	const tSettings = useScopedT("settings");
 	const { locale, setLocale, t } = useI18n();
@@ -3311,6 +3381,45 @@ export function SettingsPanel({
 								);
 							})}
 						</div>
+						{/* 3D Tilt preset picker */}
+						<div className="flex flex-col gap-1 mt-1">
+							<span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+								Cinematic Tilt
+							</span>
+							<div className="grid grid-cols-4 gap-1">
+								{ROTATION_3D_PRESET_ORDER.map((preset) => {
+									const isActiveTilt = (selectedZoomRotationPreset ?? "flat") === preset;
+									return (
+										<Button
+											key={preset}
+											type="button"
+											onClick={() => onZoomRotationPresetChange?.(preset)}
+											className={cn(
+												"h-auto w-full rounded-lg border px-1 py-2 text-center shadow-sm transition-all duration-200 ease-out cursor-pointer text-xs font-semibold",
+												isActiveTilt
+													? "border-violet-500 bg-violet-600 text-white"
+													: "border-foreground/5 bg-foreground/5 text-muted-foreground hover:bg-foreground/10",
+											)}
+										>
+											{ROTATION_3D_PRESET_LABELS[preset]}
+										</Button>
+									);
+								})}
+							</div>
+							{/* Custom scale slider */}
+							<div className="flex items-center gap-2 mt-0.5">
+								<span className="text-[10px] text-muted-foreground shrink-0">Scale</span>
+								<input
+									type="range" min={1.1} max={5.0} step={0.05}
+									value={selectedZoomCustomScale ?? ZOOM_DEPTH_SCALES[selectedZoomDepth ?? 3]}
+									onChange={(e) => onZoomCustomScaleChange?.(parseFloat(e.target.value))}
+									className="flex-1 accent-violet-500"
+								/>
+								<span className="w-10 text-right text-[11px] text-muted-foreground tabular-nums">
+									{(selectedZoomCustomScale ?? ZOOM_DEPTH_SCALES[selectedZoomDepth ?? 3]).toFixed(2)}×
+								</span>
+							</div>
+						</div>
 						<div className="h-px bg-foreground/[0.06] my-1" />
 					</>
 				)}
@@ -3856,7 +3965,17 @@ export function SettingsPanel({
 								</div>
 							) : null}
 						</div>
-						{renderExtensionPanelsForSections("cursor")}
+						<div className="flex items-center justify-between rounded-lg bg-foreground/[0.03] px-2.5 py-1.5">
+						<span className="text-[10px] text-muted-foreground">
+							Clip cursor to canvas
+						</span>
+						<Switch
+							checked={cursorClipToBounds}
+							onCheckedChange={(v) => onCursorClipToBoundsChange?.(v)}
+							className="scale-75 data-[state=checked]:bg-[#2563EB]"
+						/>
+					</div>
+					{renderExtensionPanelsForSections("cursor")}
 					</section>
 				);
 			case "webcam":
@@ -4120,6 +4239,72 @@ export function SettingsPanel({
 				return (
 					<section className="flex flex-col gap-2 p-3">
 						<BrandKitPanel />
+					</section>
+				);
+			case "pixelrec-chapters":
+				return (
+					<section className="flex flex-col gap-2 p-3">
+						<ChaptersPanel
+							durationMs={pixelCloudDurationMs ?? 0}
+							cursorTelemetry={pixelCursorTelemetry ?? []}
+							zoomRegions={[]}
+							onSeekTo={pixelSeekTo}
+						/>
+					</section>
+				);
+			case "pixelrec-zero-edit":
+				return (
+					<section className="flex flex-col gap-2 p-3">
+						<ZeroEditModePanel
+							config={zeroEditConfig}
+							onConfigChange={onZeroEditConfigChange ?? (() => {})}
+							onApplyNow={onZeroEditApplyNow}
+							isApplying={isZeroEditApplying}
+						/>
+					</section>
+				);
+			case "pixelrec-snapshots":
+				return (
+					<section className="flex flex-col gap-2 p-3">
+						<ProjectSnapshotsPanel
+							projectId={pixelProjectId}
+							videoPath={pixelVideoPath}
+							editorState={pixelEditorState ?? {}}
+							snapshots={projectSnapshots}
+							onSnapshotsChange={onProjectSnapshotsChange ?? (() => {})}
+							onRestoreSnapshot={onRestoreSnapshot ?? (() => {})}
+						/>
+					</section>
+				);
+			case "pixelrec-keystroke":
+				return (
+					<section className="flex flex-col gap-2 p-3">
+						<KeystrokePanel
+							config={keystrokeConfig}
+							onConfigChange={onKeystrokeConfigChange ?? (() => {})}
+							onEventsChange={onKeystrokeEventsChange}
+						/>
+					</section>
+				);
+			case "pixelrec-trim":
+				return (
+					<section className="flex flex-col gap-2 p-3">
+						<SmartSilenceTrimmerPanel
+							durationMs={pixelCloudDurationMs ?? 0}
+							onApplySpeedRegions={onApplySpeedRegions}
+							onSeekTo={pixelSeekTo}
+						/>
+					</section>
+				);
+			case "pixelrec-thumbnail":
+				return (
+					<section className="flex flex-col gap-2 p-3">
+						<AutoThumbnailPanel
+							durationMs={pixelCloudDurationMs ?? 0}
+							cursorTelemetry={pixelCursorTelemetry}
+							previewCanvas={pixelPreviewCanvas}
+							onSeekTo={pixelSeekTo}
+						/>
 					</section>
 				);
 			case "pixelrec-export":
