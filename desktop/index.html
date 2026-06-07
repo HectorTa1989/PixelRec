@@ -2,9 +2,27 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/app-icons/recordly-32.png" />
+    <link rel="icon" type="image/png" href="/app-icons/pixelrec-32.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PixelRec</title>
+    <script>
+      /* Prevent flash of unstyled light content — default to dark */
+      (function () {
+        const stored = localStorage.getItem("pixelrec.theme");
+        const prefersDark =
+          stored === "dark" ||
+          (!stored && true) /* default dark */;
+        if (prefersDark) {
+          document.documentElement.classList.add("dark");
+          document.documentElement.dataset.theme = "dark";
+        }
+      })();
+    </script>
+    <style>
+      /* Default background while app loads */
+      html, body { background-color: #1a1a1f; }
+      html.dark, html.dark body { background-color: #1a1a1f; }
+    </style>
   </head>
   <body>
     <div id="root"></div>

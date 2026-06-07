@@ -60,9 +60,15 @@ export function shouldAutoApplyFreshRecordingZoomsForSource(
 }
 
 /** Max gap between consecutive clicks before they are split into separate zoom clusters. */
-export const CLICK_CLUSTER_MERGE_GAP_MS = 2500;
+export const CLICK_CLUSTER_MERGE_GAP_MS = 3500;
 /** Padding added before the first click and after the last click in a cluster. */
-export const CLICK_CLUSTER_PAD_MS = 500;
+export const CLICK_CLUSTER_PAD_MS = 600;
+/** Radius (normalized 0-1) within which the cursor is considered to still be in the same interaction area after a click. */
+export const POST_CLUSTER_STAY_RADIUS = 0.15;
+/** Maximum time (ms) the zoom region end can be extended due to post-click cursor dwell. */
+export const MAX_POST_CLUSTER_EXTENSION_MS = 6000;
+/** Minimum dwell duration (ms) after the last click before the extension kicks in. */
+const MIN_DWELL_EXTENSION_MS = 400;
 const EXPLICIT_CLICK_TYPES = new Set<NonNullable<CursorTelemetryPoint["interactionType"]>>([
 	"click",
 	"double-click",
@@ -356,6 +362,61 @@ function buildClickClusters(
 	return clusters;
 }
 
+/**
+ * After the last click in a cluster, looks at how long the cursor stays within
+ * POST_CLUSTER_STAY_RADIUS of the cluster focus. Returns an extended end time
+ * so the zoom region covers the full dwell period, capped at maxExtensionMs.
+ *
+ * Only non-click (move) samples are considered — subsequent clicks are ignored
+ * so they do not contaminate the dwell window of an earlier cluster.
+ */
+export function computePostClusterDwellEndMs(
+	samples: CursorTelemetryPoint[],
+	clusterFocus: ZoomFocus,
+	clusterLastMs: number,
+	padMs: number,
+	maxExtensionMs: number,
+): number {
+	const defaultEnd = clusterLastMs + padMs;
+	const searchEnd = clusterLastMs + maxExtensionMs;
+
+	const postSamples = samples.filter(
+		(s) =>
+			s.timeMs > clusterLastMs &&
+			s.timeMs <= searchEnd &&
+			!isExplicitClickType(s.interactionType),
+	);
+
+	if (postSamples.length < 2) {
+		return defaultEnd;
+	}
+
+	let lastInZoneMs = -1;
+
+	for (const sample of postSamples) {
+		const dist = Math.hypot(
+			sample.cx - clusterFocus.cx,
+			sample.cy - clusterFocus.cy,
+		);
+		if (dist <= POST_CLUSTER_STAY_RADIUS) {
+			lastInZoneMs = sample.timeMs;
+		} else {
+			break;
+		}
+	}
+
+	if (lastInZoneMs < 0) {
+		return defaultEnd;
+	}
+
+	const dwellDuration = lastInZoneMs - clusterLastMs;
+	if (dwellDuration < MIN_DWELL_EXTENSION_MS) {
+		return defaultEnd;
+	}
+
+	return Math.max(defaultEnd, lastInZoneMs + padMs);
+}
+
 export function buildInteractionZoomSuggestions(params: {
 	cursorTelemetry: CursorTelemetryPoint[];
 	totalMs: number;
@@ -406,7 +467,16 @@ export function buildInteractionZoomSuggestions(params: {
 
 	for (const cluster of clusters) {
 		const regionStart = Math.max(0, cluster.firstMs - padMs);
-		const regionEnd = Math.min(totalMs, cluster.lastMs + padMs);
+		const regionEnd = Math.min(
+			totalMs,
+			computePostClusterDwellEndMs(
+				normalizedSamples,
+				cluster.focus,
+				cluster.lastMs,
+				padMs,
+				MAX_POST_CLUSTER_EXTENSION_MS,
+			),
+		);
 
 		if (regionEnd <= regionStart) {
 			continue;
