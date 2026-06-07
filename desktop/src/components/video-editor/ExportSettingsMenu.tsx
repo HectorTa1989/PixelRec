@@ -38,6 +38,8 @@ interface ExportSettingsMenuProps {
 	onGifSizePresetChange?: (preset: GifSizePreset) => void;
 	gifOutputDimensions: { width: number; height: number };
 	onExport?: () => void;
+	showWatermark?: boolean;
+	onShowWatermarkChange?: (v: boolean) => void;
 	className?: string;
 }
 
@@ -64,6 +66,8 @@ export function ExportSettingsMenu({
 	onGifSizePresetChange,
 	gifOutputDimensions,
 	onExport,
+	showWatermark = false,
+	onShowWatermarkChange,
 	className,
 }: ExportSettingsMenuProps) {
 	const tSettings = useScopedT("settings");
@@ -478,6 +482,24 @@ export function ExportSettingsMenu({
 					</div>
 				</div>
 			)}
+
+
+		{/* Made with PixelRec watermark toggle */}
+		<div className="mb-3 mt-1 flex items-center justify-between rounded-xl border border-foreground/[0.07] bg-foreground/[0.03] px-3 py-2">
+			<div className="flex flex-col gap-0.5">
+				<span className="text-[11px] font-medium text-foreground">
+					Made with PixelRec
+				</span>
+				<span className="text-[10px] text-muted-foreground">
+					Subtle branded badge on export
+				</span>
+			</div>
+			<Switch
+				checked={showWatermark}
+				onCheckedChange={onShowWatermarkChange}
+				className="scale-75 data-[state=checked]:bg-[#2563EB]"
+			/>
+		</div>
 
 			<Button
 				type="button"

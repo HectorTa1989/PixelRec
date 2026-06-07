@@ -95,10 +95,10 @@ export function BrandKitPanel({ onKitChange }: BrandKitPanelProps) {
         <select
           value={kit.fontFamily}
           onChange={(e) => update({ fontFamily: e.target.value })}
-          className="rounded-md bg-white/5 px-3 py-1.5 text-sm outline-none focus:ring-1 focus:ring-indigo-500"
+          className="rounded-md bg-white/5 px-3 py-1.5 text-sm text-foreground outline-none focus:ring-1 focus:ring-indigo-500"
         >
           {FONT_OPTIONS.map((f) => (
-            <option key={f} value={f}>{f}</option>
+            <option key={f} value={f} className="bg-[#1e1f22] text-white">{f}</option>
           ))}
         </select>
       </div>

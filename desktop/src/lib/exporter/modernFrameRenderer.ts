@@ -159,6 +159,7 @@ interface FrameRenderConfig {
 	zoomClassicMode?: boolean;
 	frame?: string | null;
 	nativeReadbackMode?: "pixels" | "canvas";
+	showPixelRecWatermark?: boolean;
 }
 
 interface AnimationState {
@@ -3403,6 +3404,44 @@ export class FrameRenderer {
 		executeExtensionRenderHooks("post-webcam", this.compositeCtx, hookParams);
 		executeExtensionRenderHooks("post-annotations", this.compositeCtx, hookParams);
 		executeExtensionRenderHooks("final", this.compositeCtx, hookParams);
+
+		// ── PixelRec watermark badge ────────────────────────────────────────
+		if (this.config.showPixelRecWatermark) {
+			const ctx = this.compositeCtx;
+			const W = this.config.width;
+			const H = this.config.height;
+			const scale = Math.max(1, W / 1920);
+			const fontSize = Math.round(11 * scale);
+			const padX = Math.round(10 * scale);
+			const padY = Math.round(6 * scale);
+			const margin = Math.round(16 * scale);
+			const label = "Made with PixelRec";
+			ctx.save();
+			ctx.font = `600 ${fontSize}px 'SF Pro Display', 'Helvetica Neue', sans-serif`;
+			ctx.textBaseline = "middle";
+			const textW = ctx.measureText(label).width;
+			const pillW = textW + padX * 2;
+			const pillH = fontSize + padY * 2;
+			const x = W - margin - pillW;
+			const y = H - margin - pillH;
+			// pill background
+			ctx.globalAlpha = 0.55;
+			ctx.fillStyle = "#000000";
+			const r = pillH / 2;
+			ctx.beginPath();
+			ctx.moveTo(x + r, y);
+			ctx.arcTo(x + pillW, y, x + pillW, y + pillH, r);
+			ctx.arcTo(x + pillW, y + pillH, x, y + pillH, r);
+			ctx.arcTo(x, y + pillH, x, y, r);
+			ctx.arcTo(x, y, x + pillW, y, r);
+			ctx.closePath();
+			ctx.fill();
+			// text
+			ctx.globalAlpha = 0.85;
+			ctx.fillStyle = "#ffffff";
+			ctx.fillText(label, x + padX, y + pillH / 2);
+			ctx.restore();
+		}
 	}
 
 	private getCursorPosition(
