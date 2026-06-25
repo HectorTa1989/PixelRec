@@ -29,6 +29,12 @@ const GIF_WORKER_URL = new URL("gif.js/dist/gif.worker.js", import.meta.url).toS
 
 const PROGRESS_SAMPLE_WINDOW_MS = 1_000;
 
+/** Max frames a GIF can contain before we bail out to avoid OOM. */
+const MAX_GIF_FRAMES = 600;
+
+/** Estimated raw pixel memory budget for the GIF frame buffer (~1 GB). */
+const MAX_GIF_ESTIMATED_MEMORY_BYTES = 1_024 * 1_024 * 1_024;
+
 interface GifExporterConfig {
 	videoUrl: string;
 	width: number;
@@ -258,6 +264,25 @@ export class GifExporter {
 				this.config.speedRegions,
 			);
 			const totalFrames = Math.ceil(effectiveDuration * this.config.frameRate);
+
+			// ── GIF memory safety check ──────────────────────────────────────
+			const bytesPerFrame = this.config.width * this.config.height * 4;
+			const estimatedMemory = bytesPerFrame * totalFrames;
+			if (totalFrames > MAX_GIF_FRAMES) {
+				return {
+					success: false,
+					error: `GIF export is limited to ${MAX_GIF_FRAMES} frames (~${Math.floor(MAX_GIF_FRAMES / this.config.frameRate)}s at ${this.config.frameRate} FPS). Please trim the video or export as MP4.`,
+				};
+			}
+			if (estimatedMemory > MAX_GIF_ESTIMATED_MEMORY_BYTES) {
+				const estimatedMB = Math.round(estimatedMemory / (1024 * 1024));
+				const maxMB = Math.round(MAX_GIF_ESTIMATED_MEMORY_BYTES / (1024 * 1024));
+				return {
+					success: false,
+					error: `GIF would require ~${estimatedMB} MB of memory (max ${maxMB} MB). Try a smaller size preset (Medium instead of Original) or export as MP4.`,
+				};
+			}
+			// ─────────────────────────────────────────────────────────────────
 
 			// Calculate frame delay in milliseconds (gif.js uses ms)
 			const frameDelay = Math.round(1000 / this.config.frameRate);
