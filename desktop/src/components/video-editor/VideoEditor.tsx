@@ -32,6 +32,7 @@ import {
 	Palette,
 	UploadSimple,
 	Export as ExportIcon,
+	VideoCamera,
 } from "@phosphor-icons/react";
 import type { Span } from "dnd-timeline";
 import { motion } from "motion/react";
@@ -5386,6 +5387,18 @@ export default function VideoEditor() {
 					</Button>
 					<DiscordLinkButton />
 					<FeedbackDialog />
+					<div className="ml-1 h-5 w-px bg-foreground/10" />
+					<Button
+						type="button"
+						variant="ghost"
+						size="sm"
+						onClick={() => window.electronAPI?.switchToLauncher?.()}
+						className={APP_HEADER_ICON_BUTTON_CLASS}
+						title={t("editor.newRecording", "New recording")}
+						aria-label={t("editor.newRecording", "New recording")}
+					>
+						<VideoCamera className="h-4 w-4" />
+					</Button>
 					<div className="ml-1 h-5 w-px bg-foreground/10" />
 					<Button
 						type="button"
