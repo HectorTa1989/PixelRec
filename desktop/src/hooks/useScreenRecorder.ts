@@ -1172,6 +1172,7 @@ export function useScreenRecorder(): UseScreenRecorderReturn {
 				);
 
 				await window.electronAPI?.setRecordingState(false);
+				await window.electronAPI?.stopRecordingPowerGuard?.();
 
 				if (!result.success || !result.path) {
 					console.error(
@@ -1291,6 +1292,7 @@ export function useScreenRecorder(): UseScreenRecorderReturn {
 			setRecording(false);
 			setFinalizing(true);
 			window.electronAPI?.setRecordingState(false);
+			window.electronAPI?.stopRecordingPowerGuard?.();
 		}
 	});
 
@@ -1328,6 +1330,24 @@ export function useScreenRecorder(): UseScreenRecorderReturn {
 			}
 		})();
 	}, []);
+
+	// Keep MediaRecorder alive when the window is hidden / backgrounded
+	useEffect(() => {
+		const handleVisibilityChange = () => {
+			const isHidden = document.hidden;
+			console.log(`[useScreenRecorder] Visibility changed: hidden=${isHidden}, recording=${recording}`);
+			if (isHidden && recording && mediaRecorder.current && mediaRecorder.current.state === "recording") {
+				try {
+					mediaRecorder.current.requestData();
+					console.log("[useScreenRecorder] Requested data flush to keep recorder alive");
+				} catch (error) {
+					console.warn("[useScreenRecorder] Failed to request data on visibility change:", error);
+				}
+			}
+		};
+		document.addEventListener("visibilitychange", handleVisibilityChange);
+		return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+	}, [recording]);
 
 	const setCountdownDelay = useCallback((delay: number) => {
 		setCountdownDelayState(delay);
@@ -1650,6 +1670,7 @@ export function useScreenRecorder(): UseScreenRecorderReturn {
 					setRecording(true);
 					try {
 						await window.electronAPI?.setRecordingState(true);
+						await window.electronAPI?.startRecordingPowerGuard?.();
 					} catch (stateError) {
 						console.warn(
 							"Failed to notify main process that native recording started:",
@@ -2022,6 +2043,7 @@ export function useScreenRecorder(): UseScreenRecorderReturn {
 			setRecording(true);
 			try {
 				await window.electronAPI?.setRecordingState(true);
+				await window.electronAPI?.startRecordingPowerGuard?.();
 			} catch (stateError) {
 				console.warn("Failed to notify main process that recording started:", stateError);
 			}
@@ -2163,6 +2185,7 @@ export function useScreenRecorder(): UseScreenRecorderReturn {
 			nativeWindowsRecording.current = false;
 			setRecording(false);
 			window.electronAPI?.setRecordingState(false);
+			window.electronAPI?.stopRecordingPowerGuard?.();
 			void (async () => {
 				try {
 					const result = await window.electronAPI.stopNativeScreenRecording();
