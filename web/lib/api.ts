@@ -257,6 +257,37 @@ export const billing = {
     ),
 };
 
+// ── License Devices ───────────────────────────────────────────────────────────
+
+export interface LicenseDevice {
+  id: string;
+  device_name: string;
+  platform: string | null;
+  app_version: string | null;
+  activated_at: string;
+  last_seen_at: string;
+  /** First 8 chars of the fingerprint for display */
+  device_fingerprint_prefix: string;
+}
+
+export interface DeviceListResponse {
+  devices: LicenseDevice[];
+  max_devices: number;
+  slots_used: number;
+}
+
+export const licenseDevices = {
+  list: (token: string) =>
+    request<DeviceListResponse>("/billing/devices", { token }),
+
+  deactivate: (token: string, deviceId: string) =>
+    request<{ deactivated: boolean; device_id: string; device_name: string }>(
+      `/billing/devices/${deviceId}`,
+      { method: "DELETE", token },
+    ),
+};
+
+
 // ── Analytics ─────────────────────────────────────────────────────────────────
 
 export const analytics = {
