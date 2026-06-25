@@ -16,7 +16,7 @@ export async function ensureReadableFile(filePath: string, options?: { executabl
 	await fs.access(filePath, fsConstants.R_OK);
 	if (options?.executable) {
 		try {
-			await fs.access(filePath, fsConstants.X_OK);
+			await fs.access(filePath, process.platform === "win32" ? fsConstants.F_OK : fsConstants.X_OK);
 		} catch {
 			throw new Error("The selected Whisper executable is not marked as executable.");
 		}
@@ -25,7 +25,7 @@ export async function ensureReadableFile(filePath: string, options?: { executabl
 
 export async function isExecutableFile(filePath: string) {
 	try {
-		await fs.access(filePath, fsConstants.R_OK | fsConstants.X_OK);
+		await fs.access(filePath, process.platform === "win32" ? fsConstants.R_OK : fsConstants.R_OK | fsConstants.X_OK);
 		return true;
 	} catch {
 		return false;

@@ -135,6 +135,7 @@ process.env.VITE_PUBLIC = VITE_DEV_SERVER_URL
 
 // Window references
 let mainWindow: BrowserWindow | null = null;
+let launcherWindow: BrowserWindow | null = null;
 let sourceSelectorWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let trayContextMenu: Menu | null = null;
@@ -755,6 +756,22 @@ function updateTrayMenu(recording: boolean = false) {
 	}
 }
 
+function switchToLauncher() {
+	const editorWin = getExistingEditorWindow();
+	if (editorWin && !editorWin.isDestroyed()) {
+		closeEditorWindowBypassingUnsavedPrompt(editorWin);
+	}
+	// Fallback: if no launcher was tracked, create a fresh one
+	if (launcherWindow && !launcherWindow.isDestroyed()) {
+		mainWindow = launcherWindow;
+		launcherWindow.show();
+		launcherWindow.focus();
+		launcherWindow = null;
+	} else {
+		createWindow();
+	}
+}
+
 function createEditorWindowWrapper() {
 	const existingEditorWindow = getExistingEditorWindow();
 	if (existingEditorWindow) {
@@ -787,6 +804,7 @@ function createEditorWindowWrapper() {
 			// It's the HUD or another window. Hide it instead of closing so background
 			// tasks (like webcam finalizing) can finish in its renderer process.
 			previousWindow.hide();
+			launcherWindow = previousWindow;
 		}
 
 		if (!closingEditorWindow) {
@@ -807,6 +825,13 @@ function createEditorWindowWrapper() {
 		isCreatingEditorWindow = false;
 		isForceClosing = false;
 		editorHasUnsavedChanges = false;
+		// Return to launcher if it was hidden
+		if (launcherWindow && !launcherWindow.isDestroyed()) {
+			mainWindow = launcherWindow;
+			launcherWindow.show();
+			launcherWindow.focus();
+			launcherWindow = null;
+		}
 	});
 
 	editorWindow.on("close", (event) => {
@@ -957,6 +982,7 @@ app.whenReady().then(async () => {
 
 	registerIpcHandlers(
 		createEditorWindowWrapper,
+		switchToLauncher,
 		createSourceSelectorWindowWrapper,
 		() => mainWindow,
 		() => sourceSelectorWindow,

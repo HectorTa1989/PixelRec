@@ -136,4 +136,64 @@ export function registerAIEnhanceHandlers() {
       }
     },
   );
+
+  /**
+   * pixelrec:ai-pii-scan
+   * Scans a cloud recording for PII / sensitive content via Gemini Vision.
+   * Returns per-frame blur regions with normalized coordinates.
+   * Requires Teams or Enterprise plan.
+   *
+   * Args: { recordingId, userToken, sampleFps? }
+   * Returns: { frames_with_pii, total_regions_detected, pii_frames } | { error }
+   */
+  ipcMain.handle(
+    "pixelrec:ai-pii-scan",
+    async (
+      _event,
+      {
+        recordingId,
+        userToken,
+        sampleFps = 1.0,
+      }: { recordingId: string; userToken: string; sampleFps?: number },
+    ) => {
+      try {
+        const res = await fetch(`${API_URL}/ai/pii-scan`, {
+          method: "POST",
+          headers: authHeaders(userToken),
+          body: JSON.stringify({ recording_id: recordingId, sample_fps: sampleFps }),
+        });
+        if (!res.ok) {
+          const body = await res.json().catch(() => ({}));
+          return { error: body.detail ?? `API ${res.status}` };
+        }
+        return res.json();
+      } catch (err) {
+        return { error: err instanceof Error ? err.message : String(err) };
+      }
+    },
+  );
+
+  /**
+   * pixelrec:ai-get-pii-results
+   * Fetches existing cached PII scan results from ai_metadata.pii_regions.
+   */
+  ipcMain.handle(
+    "pixelrec:ai-get-pii-results",
+    async (
+      _event,
+      { recordingId, userToken }: { recordingId: string; userToken: string },
+    ) => {
+      try {
+        const res = await fetch(`${API_URL}/ai/results/${recordingId}`, {
+          headers: authHeaders(userToken),
+        });
+        if (!res.ok) return { error: `API ${res.status}` };
+        const data = await res.json();
+        return { pii_regions: data.pii_regions ?? [] };
+      } catch (err) {
+        return { error: err instanceof Error ? err.message : String(err) };
+      }
+    },
+  );
 }
+

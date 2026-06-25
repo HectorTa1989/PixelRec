@@ -185,7 +185,7 @@ export async function ensureSwiftHelperBinary(
 	if (prebundledBinaryName) {
 		const prebundledPath = getPrebundledNativeHelperPath(prebundledBinaryName);
 		try {
-			await fs.access(prebundledPath, fsConstants.X_OK);
+			await fs.access(prebundledPath, process.platform === "win32" ? fsConstants.F_OK : fsConstants.X_OK);
 			return prebundledPath;
 		} catch {
 			if (app.isPackaged) {

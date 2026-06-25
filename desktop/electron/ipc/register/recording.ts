@@ -9,6 +9,7 @@ import {
 	desktopCapturer,
 	dialog,
 	ipcMain,
+	powerSaveBlocker,
 	shell,
 	systemPreferences,
 } from "electron";
@@ -389,6 +390,8 @@ async function resolveExistingPath(...candidates: Array<string | null | undefine
 
 	return null;
 }
+
+let recordingPowerBlockerId: number | null = null;
 
 export function registerRecordingHandlers(
 	onRecordingStateChange?: (recording: boolean, sourceName: string) => void,
@@ -1920,4 +1923,33 @@ export function registerRecordingHandlers(
 			}
 		},
 	);
+
+	// ── Recording power guard: prevent sleep/app-suspension while recording ──────
+	ipcMain.handle("start-recording-power-guard", () => {
+		try {
+			if (recordingPowerBlockerId !== null && powerSaveBlocker.isStarted(recordingPowerBlockerId)) {
+				return { success: true };
+			}
+			recordingPowerBlockerId = powerSaveBlocker.start("prevent-app-suspension");
+			console.log("[recording] Power guard started");
+			return { success: true };
+		} catch (error) {
+			console.error("[recording] Failed to start power guard:", error);
+			return { success: false };
+		}
+	});
+
+	ipcMain.handle("stop-recording-power-guard", () => {
+		try {
+			if (recordingPowerBlockerId !== null && powerSaveBlocker.isStarted(recordingPowerBlockerId)) {
+				powerSaveBlocker.stop(recordingPowerBlockerId);
+				console.log("[recording] Power guard stopped");
+			}
+			recordingPowerBlockerId = null;
+			return { success: true };
+		} catch (error) {
+			console.error("[recording] Failed to stop power guard:", error);
+			return { success: false };
+		}
+	});
 }

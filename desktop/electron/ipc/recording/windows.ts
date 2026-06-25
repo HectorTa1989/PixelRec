@@ -57,7 +57,7 @@ export async function isNativeWindowsCaptureAvailable(): Promise<boolean> {
 	if (!supported) return false;
 
 	try {
-		await fs.access(getWindowsCaptureExePath(), fsConstants.X_OK);
+		await fs.access(getWindowsCaptureExePath(), fsConstants.F_OK);
 	} catch {
 		return false;
 	}

@@ -40,10 +40,12 @@ function broadcastSelectedSourceChange() {
 
 export function registerSourceHandlers({
 	createEditorWindow,
+	switchToLauncher,
 	createSourceSelectorWindow,
 	getSourceSelectorWindow,
 }: {
 	createEditorWindow: () => void;
+	switchToLauncher: () => void;
 	createSourceSelectorWindow: () => BrowserWindow;
 	getSourceSelectorWindow: () => BrowserWindow | null;
 }) {
@@ -537,6 +539,10 @@ body{background:transparent;overflow:hidden;width:100vw;height:100vh}
       sourceSelectorWin.close()
     }
     createEditorWindow()
+  })
+  ipcMain.handle('switch-to-launcher', () => {
+    console.log('[switch-to-launcher] Returning to launcher')
+    switchToLauncher()
   })
 
 }

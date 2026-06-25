@@ -474,6 +474,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
 	switchToEditor: () => {
 		return ipcRenderer.invoke("switch-to-editor");
 	},
+	switchToLauncher: () => {
+		return ipcRenderer.invoke("switch-to-launcher");
+	},
 	openSourceSelector: () => {
 		return ipcRenderer.invoke("open-source-selector");
 	},
@@ -569,6 +572,12 @@ contextBridge.exposeInMainWorld("electronAPI", {
 	},
 	setRecordingState: (recording: boolean) => {
 		return ipcRenderer.invoke("set-recording-state", recording);
+	},
+	startRecordingPowerGuard: () => {
+		return ipcRenderer.invoke("start-recording-power-guard");
+	},
+	stopRecordingPowerGuard: () => {
+		return ipcRenderer.invoke("stop-recording-power-guard");
 	},
 	setCursorScale: (scale: number) => {
 		return ipcRenderer.invoke("set-cursor-scale", scale);

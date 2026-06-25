@@ -57,6 +57,7 @@ export function killWindowsCaptureProcess() {
 
 export function registerIpcHandlers(
 	createEditorWindow: () => void,
+	switchToLauncher: () => void,
 	createSourceSelectorWindow: () => BrowserWindow,
 	_getMainWindow: () => BrowserWindow | null,
 	getSourceSelectorWindow: () => BrowserWindow | null,
@@ -64,6 +65,7 @@ export function registerIpcHandlers(
 ) {
 	registerSourceHandlers({
 		createEditorWindow,
+		switchToLauncher,
 		createSourceSelectorWindow,
 		getSourceSelectorWindow,
 	});

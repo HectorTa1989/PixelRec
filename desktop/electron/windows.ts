@@ -608,6 +608,13 @@ export function createHudOverlayWindow(): BrowserWindow {
 	screen.on("display-removed", handleDisplayRemoved);
 	screen.on("display-metrics-changed", handleDisplayMetricsChanged);
 
+	win.on("close", (event) => {
+		if (hudOverlayRecordingActive) {
+			event.preventDefault();
+			console.log("[hud-overlay] Blocked close while recording is active");
+		}
+	});
+
 	win.on("closed", () => {
 		ipcMain.removeListener("hud-overlay-renderer-ready", handleHudRendererReady);
 		screen.removeListener("display-removed", handleDisplayRemoved);
