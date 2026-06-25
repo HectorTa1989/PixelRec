@@ -31,6 +31,7 @@ class User(Base):
     recordings: Mapped[list["Recording"]] = relationship("Recording", back_populates="user")
     brand_kits: Mapped[list["BrandKit"]] = relationship("BrandKit", back_populates="user")
     subscriptions: Mapped[list["Subscription"]] = relationship("Subscription", back_populates="user")
+    license_devices: Mapped[list["LicenseDevice"]] = relationship("LicenseDevice", back_populates="user")
 
 
 class Recording(Base):
@@ -118,3 +119,34 @@ class Subscription(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
     user: Mapped["User"] = relationship("User", back_populates="subscriptions")
+
+
+class LicenseDevice(Base):
+    """
+    Tracks physical machines that have activated a lifetime license.
+    Lifetime licenses are limited to MAX_LIFETIME_DEVICES concurrent activations.
+    Users can deactivate a device remotely to free up a slot.
+    """
+    __tablename__ = "license_devices"
+
+    MAX_DEVICES = 3  # Maximum concurrent activations per lifetime license
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=gen_uuid)
+    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), nullable=False, index=True)
+
+    # Stable machine fingerprint — hash of (machine-id + hostname), generated client-side
+    device_fingerprint: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    # Human-readable device name (e.g. "MacBook Pro 2023" or "DESKTOP-ABC123")
+    device_name: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    # Platform reported by the Electron app
+    platform: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)  # win32|darwin|linux
+    # App version at time of activation
+    app_version: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
+    activated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    deactivated_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+
+    user: Mapped["User"] = relationship("User", back_populates="license_devices")
+

@@ -315,6 +315,111 @@ class AIService:
         except Exception:
             return None
 
+    # ── PII / Sensitive Content Detection ────────────────────────────────────
+
+    async def scan_pii_regions(
+        self,
+        video_path: str,
+        sample_fps: float = 1.0,
+    ) -> list[dict]:
+        """
+        Scans video frames for sensitive/PII content using Gemini 2.0 Flash Vision.
+
+        Extracts frames at sample_fps, sends each to Gemini with a privacy-detection
+        prompt, and returns a deduplicated list of blur regions with timestamps.
+
+        Returns list of:
+          {
+            timestamp_ms: int,
+            frame_index: int,
+            regions: [{x, y, width, height, label, confidence}],
+          }
+        """
+        import base64
+
+        if not GEMINI_API_KEY:
+            raise ValueError("GEMINI_API_KEY not configured — PII scan requires Gemini Vision.")
+
+        pii_prompt = (
+            "You are a privacy-protection system analyzing a screenshot for sensitive content. "
+            "Identify all regions containing: passwords, API keys, secret tokens, credit card numbers, "
+            "social security numbers, email addresses, phone numbers, home addresses, bank account numbers, "
+            "private keys, or any other personally identifiable or confidential information. "
+            "For each region found, return a JSON array of objects with these exact fields: "
+            '{"x": 0.0-1.0, "y": 0.0-1.0, "width": 0.0-1.0, "height": 0.0-1.0, "label": "type_of_pii", "confidence": 0.0-1.0}. '
+            "x,y are the top-left corner as fractions of image width/height. "
+            "If no sensitive content is found, return an empty array []. "
+            "Return ONLY the JSON array, no other text."
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            frames_dir = Path(tmpdir) / "pii_frames"
+            frames_dir.mkdir()
+
+            # Extract frames
+            cmd = [
+                FFMPEG_PATH, "-y",
+                "-i", video_path,
+                "-vf", f"fps={sample_fps},scale=1280:-1",
+                "-q:v", "3",
+                str(frames_dir / "frame_%05d.jpg"),
+            ]
+            proc = await asyncio.create_subprocess_exec(
+                *cmd,
+                stdout=asyncio.subprocess.DEVNULL,
+                stderr=asyncio.subprocess.DEVNULL,
+            )
+            await proc.wait()
+
+            frame_files = sorted(frames_dir.glob("frame_*.jpg"))
+            if not frame_files:
+                return []
+
+            ms_per_frame = int(1000 / sample_fps)
+            scan_results: list[dict] = []
+
+            async with httpx.AsyncClient(timeout=30) as client:
+                for i, frame_path in enumerate(frame_files):
+                    try:
+                        with open(frame_path, "rb") as f:
+                            img_b64 = base64.b64encode(f.read()).decode()
+
+                        res = await client.post(
+                            GEMINI_URL,
+                            json={
+                                "contents": [{
+                                    "parts": [
+                                        {
+                                            "inline_data": {
+                                                "mime_type": "image/jpeg",
+                                                "data": img_b64,
+                                            }
+                                        },
+                                        {"text": pii_prompt},
+                                    ]
+                                }],
+                                "generationConfig": {
+                                    "responseMimeType": "application/json",
+                                    "temperature": 0.1,
+                                },
+                            },
+                        )
+                        if not res.is_success:
+                            continue
+
+                        raw = res.json()["candidates"][0]["content"]["parts"][0]["text"]
+                        regions = json.loads(raw)
+                        if isinstance(regions, list) and regions:
+                            scan_results.append({
+                                "timestamp_ms": i * ms_per_frame,
+                                "frame_index": i,
+                                "regions": regions,
+                            })
+                    except Exception:
+                        continue  # Skip frames that fail silently
+
+        return scan_results
+
     # ── Full Enhancement Pipeline ─────────────────────────────────────────────
 
     async def enhance_recording(

@@ -16,12 +16,14 @@ router = APIRouter()
 ai_service = AIService()
 
 PLAN_AI_FEATURES = {
-    "free": {"script": False, "voiceover": False, "zoom": False},
-    "creator": {"script": True, "voiceover": True, "zoom": True},
-    "teams": {"script": True, "voiceover": True, "zoom": True},
-    "sales": {"script": True, "voiceover": True, "zoom": True},
-    "enterprise": {"script": True, "voiceover": True, "zoom": True},
+    "free":       {"script": False, "voiceover": False, "zoom": False, "pii_scan": False},
+    "creator":    {"script": True,  "voiceover": True,  "zoom": True,  "pii_scan": False},
+    "teams":      {"script": True,  "voiceover": True,  "zoom": True,  "pii_scan": True},
+    "sales":      {"script": True,  "voiceover": True,  "zoom": True,  "pii_scan": False},
+    "enterprise": {"script": True,  "voiceover": True,  "zoom": True,  "pii_scan": True},
+    "lifetime":   {"script": True,  "voiceover": True,  "zoom": True,  "pii_scan": True},
 }
+
 
 
 def require_plan_feature(user: User, feature: str):
@@ -167,3 +169,88 @@ async def get_zoom_suggestions(
         "click_moments": ai_meta.get("click_moments", []),
         "zoom_suggestions": ai_meta.get("zoom_suggestions", []),
     }
+
+
+# ── PII Scan ──────────────────────────────────────────────────────────────────
+
+class PIIScanRequest(BaseModel):
+    recording_id: str
+    sample_fps: float = 1.0  # frames per second to sample (1 = every second)
+
+
+@router.post("/pii-scan")
+async def scan_pii(
+    body: PIIScanRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Scans a recording for sensitive / PII content using Gemini 2.0 Flash Vision.
+    Detects passwords, API keys, emails, credit cards, phone numbers, addresses, etc.
+    Returns per-frame blur region coordinates (normalized 0-1).
+
+    Available on Teams and Enterprise plans.
+    """
+    require_plan_feature(current_user, "pii_scan")
+
+    result = await db.execute(
+        select(Recording).where(
+            Recording.id == body.recording_id,
+            Recording.user_id == current_user.id,
+        )
+    )
+    recording = result.scalar_one_or_none()
+    if not recording:
+        raise HTTPException(status_code=404, detail="Recording not found")
+
+    if recording.status != "ready":
+        raise HTTPException(status_code=409, detail="Recording still processing — wait for status=ready")
+
+    video_url = recording.processed_url or recording.raw_url
+    if not video_url:
+        raise HTTPException(status_code=422, detail="No video file associated with this recording")
+
+    # Download video to temp file for local FFmpeg processing
+    import tempfile, httpx, os
+    with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as tmp:
+        tmp_path = tmp.name
+
+    try:
+        async with httpx.AsyncClient(timeout=120) as client:
+            async with client.stream("GET", video_url) as stream:
+                stream.raise_for_status()
+                with open(tmp_path, "wb") as f:
+                    async for chunk in stream.aiter_bytes(8192):
+                        f.write(chunk)
+
+        pii_frames = await ai_service.scan_pii_regions(
+            video_path=tmp_path,
+            sample_fps=body.sample_fps,
+        )
+    finally:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+
+    # Persist into ai_metadata
+    ai_meta = recording.ai_metadata or {}
+    ai_meta["pii_regions"] = pii_frames
+    recording.ai_metadata = ai_meta
+
+    job = AIJob(
+        recording_id=recording.id,
+        job_type="pii_blur",
+        status="done",
+        result={"frames_scanned": len(pii_frames)},
+    )
+    db.add(job)
+    await db.commit()
+
+    total_regions = sum(len(f.get("regions", [])) for f in pii_frames)
+    return {
+        "frames_with_pii": len(pii_frames),
+        "total_regions_detected": total_regions,
+        "pii_frames": pii_frames,
+    }
+
