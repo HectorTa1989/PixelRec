@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer seal ring -->
+    <path
+        android:strokeColor="#D4AF6A"
+        android:strokeWidth="2.5"
+        android:pathData="M54,20 A34,34 0 1,1 53.9,20 Z" />
+
+    <!-- D monogram -->
+    <path
+        android:fillColor="#D4AF6A"
+        android:pathData="M38,32 L46,32 A22,22 0 0 1 46,76 L38,76 Z" />
+
+    <!-- Small flourish dot, top-right of seal -->
+    <path
+        android:fillColor="#D4AF6A"
+        android:pathData="M76,30 m-2.6,0 a2.6,2.6 0 1,1 5.2,0 a2.6,2.6 0 1,1 -5.2,0" />
+
+</vector>
