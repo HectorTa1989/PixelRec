@@ -135,6 +135,41 @@ async def login(request: Request, body: LoginRequest, db: AsyncSession = Depends
     )
 
 
+class OAuthRequest(BaseModel):
+    provider: str
+    email: EmailStr
+    name: Optional[str] = None
+
+
+@router.post("/oauth", response_model=TokenResponse)
+async def oauth_login(body: OAuthRequest, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(User).where(User.email == body.email))
+    user = result.scalar_one_or_none()
+    if not user:
+        user = User(
+            email=body.email,
+            name=body.name or body.email.split("@")[0],
+            hashed_password=None,
+            plan="vip",
+        )
+        db.add(user)
+        await db.flush()
+    else:
+        user.plan = "vip"
+        await db.flush()
+
+    token = create_access_token(user.id, user.email, user.plan)
+    return TokenResponse(
+        access_token=token,
+        user={
+            "id": user.id,
+            "email": user.email,
+            "name": user.name,
+            "plan": user.plan,
+        },
+    )
+
+
 @router.post("/refresh", response_model=TokenResponse)
 async def refresh_token(current_user: User = Depends(get_current_user)):
     """
