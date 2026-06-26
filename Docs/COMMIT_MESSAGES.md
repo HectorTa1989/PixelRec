@@ -48,6 +48,16 @@ feat(backend): add FastAPI backend service for recordings, billing, and AI jobs
 feat(web): add Next.js dashboard and share viewer pages
 ```
 
+### android
+```
+feat(android): add Kotlin Android app with local database, guest login bypass, quality sliders, and simulated AdMob ads
+```
+
+### ios
+```
+feat(ios): add SwiftUI iOS app with guest session state, custom bitrate slider, lossless PCM recording, and simulated ads
+```
+
 ### Docs/COMMIT_MESSAGES.md
 ```
 docs: add commit messages mapping for initial repository structure
