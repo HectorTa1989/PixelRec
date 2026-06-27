@@ -137,6 +137,25 @@ fun RecordScreen(
         }
     }
 
+    val permissionsLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val micGranted = permissions[android.Manifest.permission.RECORD_AUDIO] ?: false
+        val cameraGranted = permissions[android.Manifest.permission.CAMERA] ?: false
+        
+        val micRequired = state.includeMic
+        val cameraRequired = state.includeWebcam
+        
+        val micOk = !micRequired || micGranted
+        val cameraOk = !cameraRequired || cameraGranted
+        
+        if (micOk && cameraOk) {
+            projectionLauncher.launch(projectionManager.createScreenCaptureIntent())
+        } else {
+            android.widget.Toast.makeText(context, "Microphone and Camera permissions are required to record.", android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+
     Scaffold(
         containerColor = Surface800,
         topBar = {
@@ -384,7 +403,21 @@ fun RecordScreen(
                 Spacer(Modifier.height(32.dp))
                 RecordButton(
                     isRecording = false,
-                    onClick = { projectionLauncher.launch(projectionManager.createScreenCaptureIntent()) }
+                    onClick = {
+                        val permissionsToRequest = mutableListOf<String>()
+                        if (state.includeMic && context.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                            permissionsToRequest.add(android.Manifest.permission.RECORD_AUDIO)
+                        }
+                        if (state.includeWebcam && context.checkSelfPermission(android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                            permissionsToRequest.add(android.Manifest.permission.CAMERA)
+                        }
+                        
+                        if (permissionsToRequest.isEmpty()) {
+                            projectionLauncher.launch(projectionManager.createScreenCaptureIntent())
+                        } else {
+                            permissionsLauncher.launch(permissionsToRequest.toTypedArray())
+                        }
+                    }
                 )
             } else if (recordingState is RecordingState.Recording) {
                 RecordingActiveUI(
