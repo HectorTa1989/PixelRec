@@ -18,6 +18,10 @@ data class EditorState(
     val isLoading: Boolean = false,
     val uploadProgress: Int? = null,
     val error: String? = null,
+    val shareUrl: String? = null,
+    val viewCount: Int = 0,
+    val isAiReady: Boolean = false,
+    val embedCode: String? = null,
 )
 
 @HiltViewModel
@@ -51,18 +55,37 @@ class EditorViewModel @Inject constructor(
 
     fun upload(id: String) {
         viewModelScope.launch {
-            _state.update { it.copy(uploadProgress = 0) }
-            // Poll status until ready
+            _state.update { it.copy(uploadProgress = 0, error = null) }
+
+            // Step 1: Create share link for the cloud recording
+            val shareResult = repo.createShareLink(id)
+            val shareUrl = shareResult.getOrNull()?.shareUrl
+
+            // Step 2: Poll processing status
             repeat(60) {
                 val status = repo.pollStatus(id).getOrNull()
+                val progress = (_state.value.uploadProgress ?: 0).coerceAtMost(90) + 2
+                _state.update { it.copy(uploadProgress = progress) }
+
                 if (status?.status == "ready" || status?.status == "failed") {
-                    _state.update { it.copy(uploadProgress = null) }
+                    val isReady = status.status == "ready"
+                    _state.update {
+                        it.copy(
+                            uploadProgress = null,
+                            shareUrl = shareUrl,
+                            isAiReady = isReady,
+                        )
+                    }
                     return@launch
                 }
-                _state.update { it.copy(uploadProgress = (it.uploadProgress ?: 0) + 5) }
                 kotlinx.coroutines.delay(2000)
             }
-            _state.update { it.copy(uploadProgress = null) }
+            // Timeout — still expose share URL
+            _state.update { it.copy(uploadProgress = null, shareUrl = shareUrl) }
         }
+    }
+
+    fun dismissShare() {
+        _state.update { it.copy(shareUrl = null) }
     }
 }

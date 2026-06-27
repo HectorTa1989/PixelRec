@@ -4,6 +4,7 @@
 import ReplayKit
 import AVFoundation
 import Combine
+import Photos
 
 // ── Recording State ───────────────────────────────────────────────────────────
 
@@ -163,6 +164,8 @@ final class ScreenRecordManager: ObservableObject {
         }
 
         if let url = outputURL {
+            // Export recording to the Photos library
+            await exportToPhotos(url: url)
             state = .stopped(fileURL: url)
         } else {
             state = .idle
@@ -170,6 +173,19 @@ final class ScreenRecordManager: ObservableObject {
         assetWriter = nil
         videoInput = nil
         audioInput = nil
+    }
+
+    /// Saves the MP4 to Photos so it appears in the Camera Roll.
+    private func exportToPhotos(url: URL) async {
+        let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+        guard status == .authorized || status == .limited else { return }
+        do {
+            try await PHPhotoLibrary.shared().performChanges {
+                PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url)
+            }
+        } catch {
+            // Export to Photos failed silently — file still accessible at url
+        }
     }
 
     func reset() {

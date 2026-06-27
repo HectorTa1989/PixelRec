@@ -15,8 +15,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pixelrec.ui.share.ShareBottomSheet
 import com.pixelrec.ui.theme.*
-
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -58,6 +58,20 @@ fun EditorScreen(
     var showInterstitial by remember { mutableStateOf(false) }
     var interstitialCountdown by remember { mutableIntStateOf(3) }
     var showExportSuccess by remember { mutableStateOf(false) }
+
+    // Show Loom-style share sheet when cloud upload completes
+    val shareUrl = state.shareUrl
+    if (shareUrl != null) {
+        ShareBottomSheet(
+            shareUrl = shareUrl,
+            viewCount = state.viewCount,
+            isAiReady = state.isAiReady,
+            isPremium = isPremium,
+            embedCode = state.embedCode,
+            onDismiss = { vm.dismissShare() },
+            onUpgradeTap = onBillingClick,
+        )
+    }
 
     LaunchedEffect(recordingId) { vm.load(recordingId) }
 
@@ -195,50 +209,81 @@ fun EditorScreen(
         bottomBar = {
             // Upload / Save bar
             Surface(color = Surface700, tonalElevation = 4.dp) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    OutlinedButton(
-                        onClick = {
-                            if (isPremium) {
-                                vm.triggerAI(recordingId)
-                            } else {
-                                upgradeFeatureName = "AI Smart Silence Trimmer"
-                                showUpgradeDialog = true
+                Column {
+                    // Upload progress bar
+                    val uploadProgress = state.uploadProgress
+                    if (uploadProgress != null) {
+                        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("Uploading to cloud…", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                                Text("$uploadProgress%", color = Brand400, style = MaterialTheme.typography.labelSmall)
                             }
-                        },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = if (isPremium) AccentCyan else TextMuted),
-                        border = BorderStroke(1.dp, if (isPremium) AccentCyan.copy(alpha = 0.5f) else Surface500),
-                    ) {
-                        Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(if (isPremium) "AI Enhance" else "AI Trimmer (👑)")
+                            Spacer(Modifier.height(4.dp))
+                            LinearProgressIndicator(
+                                progress = { uploadProgress / 100f },
+                                modifier = Modifier.fillMaxWidth(),
+                                color = Brand400,
+                                trackColor = Surface600,
+                            )
+                        }
                     }
-                    Button(
-                        onClick = {
-                            if (isPremium) {
-                                vm.upload(recordingId)
-                            } else {
-                                // Guest local export flow with interstitial
-                                showInterstitial = true
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Brand400),
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = if (uploadProgress != null) 8.dp else 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Icon(
-                            imageVector = if (isPremium) Icons.Default.CloudUpload else Icons.Default.Save,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(if (isPremium) "Upload to Cloud" else "Export Video")
+                        OutlinedButton(
+                            onClick = {
+                                if (isPremium) {
+                                    vm.triggerAI(recordingId)
+                                } else {
+                                    upgradeFeatureName = "AI Smart Silence Trimmer"
+                                    showUpgradeDialog = true
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = if (isPremium) AccentCyan else TextMuted),
+                            border = BorderStroke(1.dp, if (isPremium) AccentCyan.copy(alpha = 0.5f) else Surface500),
+                        ) {
+                            Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (isPremium) "AI Enhance" else "AI Trimmer (👑)")
+                        }
+                        Button(
+                            onClick = {
+                                if (isPremium) {
+                                    vm.upload(recordingId)
+                                } else {
+                                    showInterstitial = true
+                                }
+                            },
+                            enabled = uploadProgress == null,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Brand400),
+                        ) {
+                            if (uploadProgress != null) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(16.dp),
+                                    color = Color.White,
+                                    strokeWidth = 2.dp
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = if (isPremium) Icons.Default.CloudUpload else Icons.Default.Save,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (isPremium) "Upload to Cloud" else "Export Video")
+                        }
                     }
                 }
             }

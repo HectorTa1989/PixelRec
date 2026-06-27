@@ -420,10 +420,25 @@ fun RecordScreen(
                     }
                 )
             } else if (recordingState is RecordingState.Recording) {
-                RecordingActiveUI(
-                    startedAt = (recordingState as RecordingState.Recording).startedAt,
-                    onStop = { recorderService?.stopRecording() },
-                )
+                Box(modifier = Modifier.fillMaxSize()) {
+                    RecordingActiveUI(
+                        startedAt = (recordingState as RecordingState.Recording).startedAt,
+                        onStop = { recorderService?.stopRecording() },
+                    )
+
+                    // FaceCam PiP overlay — shown when webcam is enabled
+                    if (state.includeWebcam) {
+                        FaceCamOverlay(
+                            isRecording = true,
+                            modifier = Modifier
+                                .padding(16.dp)
+                                .align(Alignment.TopEnd)
+                        )
+                    }
+
+                    // Drawing annotation overlay — full screen transparent canvas
+                    DrawingAnnotationOverlay(modifier = Modifier.fillMaxSize())
+                }
             }
 
             Spacer(Modifier.height(48.dp))

@@ -40,6 +40,10 @@ struct EditorView: View {
     @State private var interstitialCountdown = 3
     @State private var showExportSuccess = false
 
+    // Cloud upload
+    @StateObject private var uploadService = CloudUploadService.shared
+    @State private var showShareSheet = false
+
     var isPremium: Bool {
         if case .authenticated(let user) = AuthManager.shared.authState {
             return user.plan != "free"
@@ -148,20 +152,53 @@ struct EditorView: View {
 
                     Button {
                         if isPremium {
-                            Task { await pollUntilReady() }
+                            Task {
+                                await uploadService.uploadRecording(
+                                    fileURL: URL(fileURLWithPath: recording.rawUrl ?? ""),
+                                    title: title,
+                                    durationMs: Int(recording.durationMs),
+                                    aspectRatio: recording.aspectRatio
+                                )
+                                if uploadService.shareUrl != nil {
+                                    showShareSheet = true
+                                }
+                            }
                         } else {
                             triggerFreeExport()
                         }
                     } label: {
                         HStack(spacing: 6) {
-                            Image(systemName: isPremium ? "icloud.and.arrow.up" : "arrow.down.doc.fill").font(.subheadline)
-                            Text(isPremium ? "Sync Status" : "Export Video")
+                            if uploadService.isUploading {
+                                ProgressView()
+                                    .progressViewStyle(.circular)
+                                    .scaleEffect(0.7)
+                                    .tint(.white)
+                            } else {
+                                Image(systemName: isPremium ? "icloud.and.arrow.up" : "arrow.down.doc.fill").font(.subheadline)
+                            }
+                            Text(isPremium ? "Upload to Cloud" : "Export Video")
                         }
                         .frame(maxWidth: .infinity)
                         .frame(height: 48)
                         .foregroundColor(.white)
                         .background(LinearGradient(colors: [.brand, .brandIndigo], startPoint: .leading, endPoint: .trailing))
                         .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .opacity(uploadService.isUploading ? 0.7 : 1)
+                    }
+                    .disabled(uploadService.isUploading)
+
+                    // Upload progress bar
+                    if uploadService.isUploading {
+                        VStack(spacing: 4) {
+                            HStack {
+                                Text("Uploading to cloud…").font(.caption).foregroundStyle(.secondary)
+                                Spacer()
+                                Text("\(Int(uploadService.uploadProgress))%").font(.caption).foregroundStyle(.purple)
+                            }
+                            ProgressView(value: uploadService.uploadProgress, total: 100)
+                                .tint(.purple)
+                        }
+                        .padding(.horizontal, 4)
                     }
                 }
                 .padding(.horizontal)
@@ -177,6 +214,19 @@ struct EditorView: View {
         .toolbarColorScheme(.dark, for: .navigationBar)
         .sheet(isPresented: $showBillingSheet) {
             BillingView()
+        }
+        .sheet(isPresented: $showShareSheet) {
+            if let shareUrl = uploadService.shareUrl {
+                ShareSheetView(
+                    shareUrl: shareUrl,
+                    viewCount: 0,
+                    isAiReady: uploadService.isAiReady,
+                    isPremium: isPremium,
+                    onDismiss: { showShareSheet = false; uploadService.reset() },
+                    onUpgradeTap: { showShareSheet = false; showBillingSheet = true }
+                )
+                .presentationDetents([.medium, .large])
+            }
         }
         .alert("Unlock VIP Features", isPresented: $showUpgradeDialog) {
             Button("Upgrade Plan") { showBillingSheet = true }

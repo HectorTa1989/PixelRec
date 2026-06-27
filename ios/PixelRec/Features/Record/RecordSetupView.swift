@@ -41,8 +41,18 @@ struct RecordSetupView: View {
                     }
 
                 case .recording(let startedAt):
-                    RecordingActiveView(startedAt: startedAt) {
-                        Task { await recorder.stopInAppRecording() }
+                    ZStack {
+                        RecordingActiveView(startedAt: startedAt) {
+                            Task { await recorder.stopInAppRecording() }
+                        }
+
+                        // FaceCam PiP overlay
+                        if recorder.includeCamera {
+                            FaceCamOverlayView(isRecording: true)
+                        }
+
+                        // Drawing annotation overlay
+                        DrawingAnnotationView()
                     }
 
                 case .stopped(let url):
