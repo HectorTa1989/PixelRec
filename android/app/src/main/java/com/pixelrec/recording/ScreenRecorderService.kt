@@ -60,7 +60,8 @@ class ScreenRecorderService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForeground(NOTIFICATION_ID, buildNotification())
+        // Do not call startForeground here immediately since we don't have the MediaProjection token yet.
+        // It will be promoted to foreground in startRecording() when capture begins.
         return START_STICKY
     }
 
@@ -92,6 +93,17 @@ class ScreenRecorderService : Service() {
         losslessAudio: Boolean = false,
     ) {
         if (_recordingState.value is RecordingState.Recording) return
+
+        // Promote to foreground service with appropriate flags on Android 10+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            var typeFlags = android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+            if (includeMic) {
+                typeFlags = typeFlags or android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+            }
+            startForeground(NOTIFICATION_ID, buildNotification(), typeFlags)
+        } else {
+            startForeground(NOTIFICATION_ID, buildNotification())
+        }
 
         val projectionManager =
             getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
