@@ -50,6 +50,7 @@ fun EditorScreen(
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val isPremium = vm.isPremium()
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     var showUpgradeDialog by remember { mutableStateOf(false) }
     var upgradeFeatureName by remember { mutableStateOf("") }
@@ -118,13 +119,21 @@ fun EditorScreen(
             }
         }
         LaunchedEffect(showInterstitial) {
-            interstitialCountdown = 3
-            while (interstitialCountdown > 0) {
-                delay(1000)
-                interstitialCountdown--
+            if (showInterstitial) {
+                interstitialCountdown = 3
+                while (interstitialCountdown > 0) {
+                    kotlinx.coroutines.delay(1000)
+                    interstitialCountdown--
+                }
+                
+                val localPath = state.recording?.rawUrl
+                if (localPath != null && !localPath.startsWith("http")) {
+                    MediaExporter.exportToGallery(context, localPath, state.recording?.title ?: "PixelRec Video")
+                }
+                
+                showInterstitial = false
+                showExportSuccess = true
             }
-            showInterstitial = false
-            showExportSuccess = true
         }
     }
 
