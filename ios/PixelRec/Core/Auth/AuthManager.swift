@@ -85,6 +85,11 @@ final class AuthManager: ObservableObject {
         authState = .unauthenticated
     }
 
+    func deleteAccount() async throws {
+        try await api.deleteAccount()
+        clearSession()
+    }
+
     // ── Restore on Launch ─────────────────────────────────────────────────────
 
     private func restore() {

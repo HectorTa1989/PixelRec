@@ -7,15 +7,17 @@ from typing import Optional
 
 import bcrypt
 import jwt
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, EmailStr
-from sqlalchemy import select
+from sqlalchemy import delete as sqlalchemy_delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from db.database import get_db
-from db.models import User
+from db.models import AIJob, BrandKit, LicenseDevice, Recording, ShareLink, Subscription, User
+from services.storage_service import StorageService
 
 router = APIRouter()
+storage = StorageService()
 
 SECRET_KEY = os.environ.get("SECRET_KEY", "change-me-in-production")
 ALGORITHM = "HS256"
@@ -198,3 +200,54 @@ async def me(current_user: User = Depends(get_current_user)):
         "plan": current_user.plan,
         "created_at": current_user.created_at.isoformat(),
     }
+
+
+@router.delete("/account", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_account(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Permanently delete the authenticated account and its PixelRec data."""
+    result = await db.execute(
+        select(Recording).where(Recording.user_id == current_user.id)
+    )
+    recordings = list(result.scalars().all())
+
+    object_urls = {
+        url
+        for recording in recordings
+        for url in (recording.raw_url, recording.processed_url, recording.thumbnail_url)
+        if url
+    }
+    for object_url in object_urls:
+        if not await storage.delete_object(object_url):
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Account deletion could not remove all stored media. Please try again.",
+            )
+
+    recording_ids = [recording.id for recording in recordings]
+    if recording_ids:
+        await db.execute(
+            sqlalchemy_delete(ShareLink).where(ShareLink.recording_id.in_(recording_ids))
+        )
+        await db.execute(
+            sqlalchemy_delete(AIJob).where(AIJob.recording_id.in_(recording_ids))
+        )
+        await db.execute(
+            sqlalchemy_delete(Recording).where(Recording.id.in_(recording_ids))
+        )
+
+    await db.execute(
+        sqlalchemy_delete(BrandKit).where(BrandKit.user_id == current_user.id)
+    )
+    await db.execute(
+        sqlalchemy_delete(Subscription).where(Subscription.user_id == current_user.id)
+    )
+    await db.execute(
+        sqlalchemy_delete(LicenseDevice).where(LicenseDevice.user_id == current_user.id)
+    )
+    await db.delete(current_user)
+    await db.flush()
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

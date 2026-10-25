@@ -13,4 +13,4 @@ The code does not prove whether the production backend sells data, links it for 
 
 ## Recording review notes draft
 
-PixelRec records only after the user explicitly starts recording. To record another app, tap **Record Any App** and select PixelRec from the iOS system Broadcast picker; the iOS recording indicator remains visible. Microphone and camera access are optional and requested only when their respective recording options are enabled. Screen recordings are saved locally and uploaded only when the user chooses an upload or sharing action.
+PixelRec records only after the user explicitly starts recording. To record another app, tap **Record Any App** and select PixelRec from the iOS system Broadcast picker; the iOS recording indicator remains visible. Microphone and camera access are optional and requested only when their respective recording options are enabled. Guest recordings stay local. Signed-in recording flows may upload a finished recording so cloud processing and sharing features can operate.

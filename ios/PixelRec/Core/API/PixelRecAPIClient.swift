@@ -77,6 +77,10 @@ actor PixelRecAPIClient {
         try await get("auth/me")
     }
 
+    func deleteAccount() async throws {
+        try await delete("auth/account")
+    }
+
     // ── Recordings ────────────────────────────────────────────────────────────
 
     func getRecordings(limit: Int = 50, offset: Int = 0) async throws -> [Recording] {

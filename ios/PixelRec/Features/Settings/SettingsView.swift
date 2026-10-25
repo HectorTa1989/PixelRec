@@ -6,6 +6,9 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject var authManager: AuthManager
     @State private var showLogoutAlert = false
+    @State private var showDeleteAccountAlert = false
+    @State private var isDeletingAccount = false
+    @State private var deletionError: String?
     @State private var subscription: SubscriptionInfo?
 
     var user: AuthUser? { authManager.currentUser }
@@ -36,6 +39,29 @@ struct SettingsView: View {
                             NavigationLink(destination: BillingView()) {
                                 SettingsRow(icon: "creditcard.fill", title: "Billing & Plans", value: user?.plan.capitalized ?? "Free", showChevron: true)
                             }
+                            if user != nil {
+                                Divider().background(Color.surfaceBorder).padding(.leading, 48)
+                                Button {
+                                    showDeleteAccountAlert = true
+                                } label: {
+                                    SettingsRow(
+                                        icon: "person.crop.circle.badge.minus",
+                                        title: isDeletingAccount ? "Deleting Account…" : "Delete Account",
+                                        isDestructive: true
+                                    )
+                                }
+                                .disabled(isDeletingAccount)
+                            }
+                        }
+
+                        SettingsSection(title: "Help & Legal") {
+                            Link(destination: URL(string: "https://github.com/HectorTa1989/PixelRec/blob/main/PRIVACY.md")!) {
+                                SettingsRow(icon: "hand.raised.fill", title: "Privacy Policy", showChevron: true)
+                            }
+                            Divider().background(Color.surfaceBorder).padding(.leading, 48)
+                            Link(destination: URL(string: "https://github.com/HectorTa1989/PixelRec/blob/main/SUPPORT.md")!) {
+                                SettingsRow(icon: "questionmark.circle.fill", title: "Support", showChevron: true)
+                            }
                         }
 
                         // Logout
@@ -59,12 +85,42 @@ struct SettingsView: View {
             } message: {
                 Text("Are you sure you want to sign out?")
             }
+            .alert("Delete Account Permanently?", isPresented: $showDeleteAccountAlert) {
+                Button("Delete Account", role: .destructive) {
+                    Task { await deleteAccount() }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("This deletes your PixelRec account, cloud recordings, shared links, and associated data. Any Apple subscription continues until you cancel it in App Store subscription settings.")
+            }
+            .alert(
+                "Account Deletion Failed",
+                isPresented: Binding(
+                    get: { deletionError != nil },
+                    set: { if !$0 { deletionError = nil } }
+                )
+            ) {
+                Button("OK") { deletionError = nil }
+            } message: {
+                Text(deletionError ?? "Please try again.")
+            }
             .task { await loadSubscription() }
         }
     }
 
     private func loadSubscription() async {
         subscription = try? await PixelRecAPIClient.shared.getSubscription()
+    }
+
+    private func deleteAccount() async {
+        isDeletingAccount = true
+        defer { isDeletingAccount = false }
+
+        do {
+            try await authManager.deleteAccount()
+        } catch {
+            deletionError = error.localizedDescription
+        }
     }
 }
 
