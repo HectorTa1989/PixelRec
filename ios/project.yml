@@ -3,7 +3,7 @@ name: PixelRec
 options:
   bundleIdPrefix: com.pixelrec
   deploymentTarget:
-    iOS: "16.0"
+    iOS: "17.0"
   createIntermediateGroups: true
   xcodeVersion: "15.4"
   projectFormat: xcode15_3

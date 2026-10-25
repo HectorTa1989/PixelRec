@@ -99,6 +99,29 @@ enum NavDest: Hashable {
     case aiResults(String)
     case share(String)
     case billing
+
+    private var identity: String {
+        switch self {
+        case .player(let recording):
+            return "player:\(recording.id)"
+        case .editor(let recording):
+            return "editor:\(recording.id)"
+        case .aiResults(let id):
+            return "ai-results:\(id)"
+        case .share(let id):
+            return "share:\(id)"
+        case .billing:
+            return "billing"
+        }
+    }
+
+    static func == (lhs: NavDest, rhs: NavDest) -> Bool {
+        lhs.identity == rhs.identity
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(identity)
+    }
 }
 
 // ── Stats Header ──────────────────────────────────────────────────────────────

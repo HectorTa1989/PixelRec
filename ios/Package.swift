@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "PixelRec",
     platforms: [
-        .iOS(.v16),
+        .iOS(.v17),
     ],
     products: [
         .library(name: "PixelRec", targets: ["PixelRec"]),

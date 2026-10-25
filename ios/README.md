@@ -21,7 +21,7 @@ Shares the same FastAPI backend as the desktop Electron app and Next.js web dash
 ## Prerequisites
 
 - Xcode 15.2+
-- iOS 16+ deployment target
+- iOS 17+ deployment target
 - Apple Developer account (for device testing + Broadcast Extension)
 
 ## Project Structure
