@@ -34,10 +34,7 @@ final class CloudUploadService: ObservableObject {
     }
 
     private var authToken: String? {
-        if case .authenticated(let user) = AuthManager.shared.authState {
-            return user.accessToken
-        }
-        return nil
+        AuthManager.shared.token
     }
 
     // MARK: — Main upload entry point

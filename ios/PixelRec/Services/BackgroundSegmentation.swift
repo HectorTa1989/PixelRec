@@ -50,9 +50,8 @@ final class BackgroundSegmentation {
             return nil
         }
 
-        guard let observation = request.results?.first,
-              let maskPixelBuffer = observation.pixelBuffer
-        else { return nil }
+        guard let observation = request.results?.first else { return nil }
+        let maskPixelBuffer = observation.pixelBuffer
 
         let original = CIImage(cvPixelBuffer: pixelBuffer)
         let mask = CIImage(cvPixelBuffer: maskPixelBuffer)
