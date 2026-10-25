@@ -11,7 +11,24 @@ This repository now declares the iOS application and its ReplayKit Broadcast Upl
 5. Replace the placeholder App Store screenshots with captures of the shipping app. Do not use generated or mock screenshots on the store listing.
 6. Review the privacy manifests after every SDK change. The app declares standard user-defaults access; its Broadcast Extension declares App Group user-defaults access. Any tracking or collection performed by Qonversion or another SDK must be reflected in App Store Connect.
 
-## Build and upload on macOS
+## Automated build and upload
+
+The `Upload iOS build to App Store Connect` GitHub Actions workflow archives with Xcode 26, uses Apple cloud signing, and uploads the exported archive directly to App Store Connect. Configure these repository secrets before running it:
+
+- `APP_STORE_CONNECT_KEY_ID`
+- `APP_STORE_CONNECT_ISSUER_ID`
+- `APP_STORE_CONNECT_PRIVATE_KEY` (the complete contents of the downloaded `.p8` team key)
+- `APPLE_TEAM_ID`
+
+Use a **team** App Store Connect API key with access to Certificates, Identifiers & Profiles. Individual API keys cannot use provisioning endpoints. Keep the private key only in GitHub Actions Secrets; never commit it.
+
+The main app identifier, extension identifier, and shared App Group must exist in the Apple Developer account before the first archive:
+
+- `com.pixelrec.app`
+- `com.pixelrec.app.PixelRecBroadcast`
+- `group.com.pixelrec.shared`
+
+## Manual build and upload on macOS
 
 ```sh
 brew install xcodegen
@@ -20,7 +37,7 @@ xcodegen generate --spec project.yml
 open PixelRec.xcodeproj
 ```
 
-In Xcode, select **PixelRec**, set the production team for both targets, choose **Any iOS Device (arm64)**, then choose **Product → Archive**. Validate and upload the archive through Organizer. App Store Connect processes the uploaded build before it can be selected for review.
+In Xcode 26 or later, select **PixelRec**, set the production team for both targets, choose **Any iOS Device (arm64)**, then choose **Product → Archive**. Validate and upload the archive through Organizer. App Store Connect processes the uploaded build before it can be selected for review.
 
 ## App Store Connect data to complete
 

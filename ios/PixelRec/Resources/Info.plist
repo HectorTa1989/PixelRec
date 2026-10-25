@@ -7,9 +7,9 @@
     <key>CFBundleIdentifier</key>
     <string>com.pixelrec.app</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>$(CURRENT_PROJECT_VERSION)</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.0</string>
+    <string>$(MARKETING_VERSION)</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleExecutable</key>
@@ -38,6 +38,10 @@
     <key>NSPhotoLibraryAddUsageDescription</key>
     <string>PixelRec saves recordings to your photo library when you choose to export them.</string>
 
+    <!-- The app uses only exempt encryption supplied by Apple's operating systems (HTTPS/TLS). -->
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
+
     <!-- ── App Transport Security ──────────────────────────────────────── -->
     <key>NSAppTransportSecurity</key>
     <dict>
@@ -52,13 +56,6 @@
             </dict>
         </dict>
     </dict>
-
-    <!-- ── Background Modes ────────────────────────────────────────────── -->
-    <key>UIBackgroundModes</key>
-    <array>
-        <string>fetch</string>
-        <string>processing</string>
-    </array>
 
     <!-- ── App Groups (Broadcast Extension shared container) ──────────── -->
     <!-- Add "group.com.pixelrec.shared" in Xcode → Signing & Capabilities -->

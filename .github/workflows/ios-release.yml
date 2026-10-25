@@ -1,0 +1,135 @@
+name: Upload iOS build to App Store Connect
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-app-store-upload
+  cancel-in-progress: false
+
+jobs:
+  archive-and-upload:
+    name: Archive, cloud sign, and upload
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      APPLE_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      APPLE_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      APPLE_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate release credentials
+        shell: bash
+        run: |
+          missing=()
+          for name in APPLE_KEY_ID APPLE_ISSUER_ID APPLE_PRIVATE_KEY APPLE_TEAM_ID; do
+            if [ -z "${!name}" ]; then
+              missing+=("$name")
+            fi
+          done
+          if [ "${#missing[@]}" -ne 0 ]; then
+            echo "::error::Missing GitHub Actions secrets: ${missing[*]}"
+            exit 1
+          fi
+
+      - name: Verify App Store-compatible Xcode
+        shell: bash
+        run: |
+          xcodebuild -version
+          xcode_major="$(xcodebuild -version | awk '/Xcode/{split($2, version, "."); print version[1]}')"
+          if [ "$xcode_major" -lt 26 ]; then
+            echo "::error::App Store uploads currently require Xcode 26 or later."
+            exit 1
+          fi
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate --spec project.yml
+
+      - name: Install App Store Connect private key
+        shell: bash
+        run: |
+          key_dir="$RUNNER_TEMP/app-store-connect-private-keys"
+          mkdir -p "$key_dir"
+          key_path="$key_dir/AuthKey_${APPLE_KEY_ID}.p8"
+          printf '%s' "$APPLE_PRIVATE_KEY" > "$key_path"
+          chmod 600 "$key_path"
+          echo "ASC_KEY_PATH=$key_path" >> "$GITHUB_ENV"
+
+      - name: Resolve package dependencies
+        working-directory: ios
+        run: xcodebuild -resolvePackageDependencies -project PixelRec.xcodeproj -scheme PixelRec
+
+      - name: Archive with Apple cloud signing
+        working-directory: ios
+        shell: bash
+        run: |
+          set +e
+          xcodebuild archive \
+            -project PixelRec.xcodeproj \
+            -scheme PixelRec \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/PixelRec.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$APPLE_KEY_ID" \
+            -authenticationKeyIssuerID "$APPLE_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" 2>&1 | tee "$RUNNER_TEMP/archive.log"
+          archive_status=${PIPESTATUS[0]}
+          set -e
+          if [ "$archive_status" -ne 0 ]; then
+            while IFS= read -r line; do
+              line="${line//'%'/'%25'}"
+              line="${line//$'\r'/'%0D'}"
+              echo "::error::$line"
+            done < <(grep -E ':[0-9]+:[0-9]+: error:|(^|[[:space:]])error:|Provisioning profile|Signing certificate' "$RUNNER_TEMP/archive.log" || true)
+            exit "$archive_status"
+          fi
+
+      - name: Export and upload to App Store Connect
+        working-directory: ios
+        shell: bash
+        run: |
+          set +e
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/PixelRec.xcarchive" \
+            -exportPath "$RUNNER_TEMP/PixelRec-export" \
+            -exportOptionsPlist ExportOptions.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$APPLE_KEY_ID" \
+            -authenticationKeyIssuerID "$APPLE_ISSUER_ID" 2>&1 | tee "$RUNNER_TEMP/export.log"
+          export_status=${PIPESTATUS[0]}
+          set -e
+          if [ "$export_status" -ne 0 ]; then
+            while IFS= read -r line; do
+              line="${line//'%'/'%25'}"
+              line="${line//$'\r'/'%0D'}"
+              echo "::error::$line"
+            done < <(grep -E 'error:|ERROR ITMS-|Provisioning profile|Signing certificate' "$RUNNER_TEMP/export.log" || true)
+            exit "$export_status"
+          fi
+
+      - name: Upload release logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-release-logs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/archive.log
+            ${{ runner.temp }}/export.log
+          if-no-files-found: ignore
+          retention-days: 7
