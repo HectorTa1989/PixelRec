@@ -1,0 +1,39 @@
+name: Verify iOS app
+
+on:
+  pull_request:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-verify.yml"
+  push:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-verify.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (iOS Simulator)
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate --spec project.yml
+      - name: Resolve package dependencies
+        working-directory: ios
+        run: xcodebuild -resolvePackageDependencies -project PixelRec.xcodeproj -scheme PixelRec
+      - name: Build without signing
+        working-directory: ios
+        run: >-
+          xcodebuild build
+          -project PixelRec.xcodeproj
+          -scheme PixelRec
+          -configuration Debug
+          -sdk iphonesimulator
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO

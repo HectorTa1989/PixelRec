@@ -1,0 +1,17 @@
+PixelRec turns screen recordings into polished demos, tutorials, and bug reports.
+
+KEY FEATURES
+• Record your screen with microphone audio
+• Start a system broadcast to capture supported apps
+• Add a camera overlay and drawing annotations
+• Generate scripts, captions, and recording highlights with AI
+• Export and share recordings
+• Sync recordings to your PixelRec account
+
+PERFECT FOR
+• Product demos and walkthroughs
+• Tutorials and educational videos
+• Bug reports and developer feedback
+• Social-media video creation
+
+PixelRec requests access only when you use a feature that needs it. See our Privacy Policy and support site for details.

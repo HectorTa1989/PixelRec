@@ -1,0 +1,57 @@
+name: PixelRec
+
+options:
+  bundleIdPrefix: com.pixelrec
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  xcodeVersion: "15.2"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_LANGUAGE: en
+
+packages:
+  Qonversion:
+    url: https://github.com/qonversion/qonversion-ios-sdk.git
+    from: "6.0.0"
+
+targets:
+  PixelRec:
+    type: application
+    platform: iOS
+    sources:
+      - path: PixelRec
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pixelrec.app
+        PRODUCT_NAME: PixelRec
+        INFOPLIST_FILE: PixelRec/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: PixelRec/PixelRec.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: NO
+        SUPPORTS_MACCATALYST: NO
+    dependencies:
+      - package: Qonversion
+        product: Qonversion
+      - target: PixelRecBroadcast
+        embed: true
+
+  PixelRecBroadcast:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: PixelRecBroadcast
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pixelrec.app.PixelRecBroadcast
+        PRODUCT_NAME: PixelRecBroadcast
+        INFOPLIST_FILE: PixelRecBroadcast/Info.plist
+        CODE_SIGN_ENTITLEMENTS: PixelRecBroadcast/PixelRecBroadcast.entitlements
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES

@@ -63,11 +63,13 @@ ios/
 
 ## Setup
 
-### 1. Open in Xcode
+### 1. Generate and open the Xcode project
 
 ```bash
-open ios/
-# Or: open ios/PixelRec.xcworkspace if using a workspace
+brew install xcodegen
+cd ios
+xcodegen generate --spec project.yml
+open PixelRec.xcodeproj
 ```
 
 ### 2. Configure Signing

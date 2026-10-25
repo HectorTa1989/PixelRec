@@ -33,7 +33,10 @@
     <string>PixelRec uses the camera for the webcam overlay during screen recordings.</string>
 
     <key>NSPhotoLibraryUsageDescription</key>
-    <string>PixelRec can save recordings to your photo library.</string>
+    <string>PixelRec saves recordings to your photo library when you choose to export them.</string>
+
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>PixelRec saves recordings to your photo library when you choose to export them.</string>
 
     <!-- ── App Transport Security ──────────────────────────────────────── -->
     <key>NSAppTransportSecurity</key>
