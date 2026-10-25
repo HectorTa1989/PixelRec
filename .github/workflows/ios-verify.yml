@@ -29,11 +29,29 @@ jobs:
         run: xcodebuild -resolvePackageDependencies -project PixelRec.xcodeproj -scheme PixelRec
       - name: Build without signing
         working-directory: ios
-        run: >-
-          xcodebuild build
-          -project PixelRec.xcodeproj
-          -scheme PixelRec
-          -configuration Debug
-          -sdk iphonesimulator
-          -destination 'generic/platform=iOS Simulator'
-          CODE_SIGNING_ALLOWED=NO
+        shell: bash
+        run: |
+          set +e
+          xcodebuild build \
+            -project PixelRec.xcodeproj \
+            -scheme PixelRec \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee xcodebuild.log
+          build_status=${PIPESTATUS[0]}
+          set -e
+
+          if [ "$build_status" -ne 0 ]; then
+            compiler_errors="$(grep -E ':[0-9]+:[0-9]+: error:|(^|[[:space:]])error:' xcodebuild.log || true)"
+            if [ -n "$compiler_errors" ]; then
+              while IFS= read -r line; do
+                line="${line//'%'/'%25'}"
+                line="${line//$'\r'/'%0D'}"
+                echo "::error::$line"
+              done <<< "$compiler_errors"
+            else
+              echo "::error::xcodebuild failed without a compiler error line; inspect the authenticated job log."
+            fi
+            exit "$build_status"
+          fi
