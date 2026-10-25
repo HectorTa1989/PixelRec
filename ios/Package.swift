@@ -9,11 +9,18 @@ let package = Package(
     products: [
         .library(name: "PixelRec", targets: ["PixelRec"]),
     ],
-    dependencies: [],
+    dependencies: [
+        .package(
+            url: "https://github.com/qonversion/qonversion-ios-sdk.git",
+            from: "6.0.0"
+        ),
+    ],
     targets: [
         .target(
             name: "PixelRec",
-            dependencies: [],
+            dependencies: [
+                .product(name: "Qonversion", package: "qonversion-ios-sdk"),
+            ],
             path: "PixelRec"
         ),
         .testTarget(

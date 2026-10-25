@@ -9,15 +9,32 @@ struct PixelRecApp: App {
     @StateObject private var authManager = AuthManager()
     @StateObject private var router = AppRouter()
 
+    init() {
+        // Launch Qonversion SDK before first view renders.
+        // Replace the project key in QonversionService.swift.
+        QonversionService.launch()
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(authManager)
                 .environmentObject(router)
                 .preferredColorScheme(.dark)
+                // Sync user identity with Qonversion when auth state changes
+                .onChange(of: authManager.currentUser?.id) { userId in
+                    Task {
+                        if let id = userId {
+                            await QonversionService.shared.identify(userId: id)
+                        } else {
+                            await QonversionService.shared.logout()
+                        }
+                    }
+                }
         }
     }
 }
+
 
 /// Routes the user to Login or Home based on auth state.
 struct RootView: View {

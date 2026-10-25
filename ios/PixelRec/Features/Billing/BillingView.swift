@@ -2,64 +2,131 @@
 // PixelRec iOS — Proprietary
 
 import SwiftUI
-import WebKit
 
+/// Entry point for Billing & Plans.
+/// - On iOS, purchases are handled natively via QonversionService / App Store.
+/// - The old WKWebView/Polar.sh redirect is replaced with a native PaywallView.
 struct BillingView: View {
-    @State private var portalURL: URL?
-    @State private var isLoading = true
+    @State private var activePlan: String = "free"
+    @State private var isLoadingPlan = true
 
     var body: some View {
         ZStack {
             Color.pixelBg.ignoresSafeArea()
 
-            if isLoading {
-                ProgressView().tint(.brand)
-            } else if let url = portalURL {
-                WebView(url: url)
-                    .ignoresSafeArea(edges: .bottom)
-            } else {
-                VStack(spacing: 12) {
-                    Image(systemName: "creditcard.fill").font(.largeTitle).foregroundColor(.brand)
-                    Text("Could not load billing portal").foregroundColor(.textMuted)
-                    Button("Retry") { Task { await loadPortal() } }.foregroundColor(.brand)
+            ScrollView {
+                VStack(spacing: 24) {
+                    Spacer().frame(height: 8)
+
+                    // Current plan banner
+                    currentPlanBanner
+
+                    // Upgrade / Manage CTA
+                    if activePlan == "free" {
+                        NavigationLink(destination: PaywallView()) {
+                            Label("Upgrade to Pro", systemImage: "sparkles")
+                                .font(.headline)
+                                .foregroundColor(.white)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 16)
+                                .background(
+                                    LinearGradient(
+                                        colors: [.brand, .brandIndigo],
+                                        startPoint: .leading, endPoint: .trailing
+                                    )
+                                )
+                                .clipShape(RoundedRectangle(cornerRadius: 14))
+                        }
+                        .padding(.horizontal)
+                    } else {
+                        // Paid plan — show manage + cancel links (Apple handles cancellation)
+                        VStack(spacing: 12) {
+                            Link(destination: URL(string: "https://apps.apple.com/account/subscriptions")!) {
+                                Label("Manage Subscription", systemImage: "creditcard.fill")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundColor(.brand)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 14)
+                                    .background(Color.brand.opacity(0.12))
+                                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                            }
+                            .padding(.horizontal)
+
+                            NavigationLink(destination: PaywallView()) {
+                                Text("View All Plans")
+                                    .font(.subheadline)
+                                    .foregroundColor(.textMuted)
+                            }
+                        }
+                    }
+
+                    // Restore Purchases (required by Apple)
+                    Button {
+                        Task { try? await QonversionService.shared.restore() }
+                    } label: {
+                        Text("Restore Purchases")
+                            .font(.caption)
+                            .foregroundColor(.textMuted)
+                    }
+
+                    Spacer().frame(height: 40)
                 }
+                .padding(.vertical)
             }
         }
         .navigationTitle("Billing & Plans")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
-        .task { await loadPortal() }
+        .task { await refreshPlan() }
     }
 
-    private func loadPortal() async {
-        isLoading = true
-        do {
-            let urlString = try await PixelRecAPIClient.shared.getBillingPortalUrl()
-            portalURL = URL(string: urlString)
-        } catch {
-            portalURL = URL(string: "\(APIConfig.dashboardURL)/billing")
+    // MARK: Subviews
+
+    private var currentPlanBanner: some View {
+        HStack(spacing: 16) {
+            Image(systemName: planIcon)
+                .font(.title2)
+                .foregroundStyle(
+                    LinearGradient(colors: [.brand, .brandIndigo], startPoint: .topLeading, endPoint: .bottomTrailing)
+                )
+                .frame(width: 48, height: 48)
+                .background(Color.brand.opacity(0.12))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+
+            VStack(alignment: .leading, spacing: 4) {
+                if isLoadingPlan {
+                    ProgressView().tint(.brand)
+                } else {
+                    Text(activePlan.capitalized + " Plan")
+                        .font(.headline).foregroundColor(.textPrimary)
+                    Text(activePlan == "free" ? "Upgrade to unlock AI features" : "Active subscription ✓")
+                        .font(.caption).foregroundColor(.textMuted)
+                }
+            }
+            Spacer()
         }
-        isLoading = false
-    }
-}
-
-/// WKWebView wrapper — JavaScript-enabled for Polar.sh checkout
-struct WebView: UIViewRepresentable {
-    let url: URL
-
-    func makeUIView(context: Context) -> WKWebView {
-        let config = WKWebViewConfiguration()
-        config.allowsInlineMediaPlayback = true
-        let webView = WKWebView(frame: .zero, configuration: config)
-        webView.backgroundColor = UIColor(Color.pixelBg)
-        webView.isOpaque = false
-        webView.load(URLRequest(url: url))
-        return webView
+        .padding(16)
+        .background(Color.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.surfaceBorder, lineWidth: 1))
+        .padding(.horizontal)
     }
 
-    func updateUIView(_ webView: WKWebView, context: Context) {
-        if webView.url != url {
-            webView.load(URLRequest(url: url))
+    private var planIcon: String {
+        switch activePlan {
+        case "creator":    return "wand.and.stars"
+        case "teams":      return "person.3.fill"
+        case "sales":      return "chart.line.uptrend.xyaxis"
+        case "enterprise": return "building.2.fill"
+        default:           return "creditcard.fill"
         }
+    }
+
+    // MARK: Data
+
+    private func refreshPlan() async {
+        isLoadingPlan = true
+        activePlan = await QonversionService.shared.activePlan()
+        isLoadingPlan = false
     }
 }
