@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.pixelrec.data.api.models.AuthUser
+ import com.pixelrec.billing.QonversionService
 import com.squareup.moshi.Moshi
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +27,7 @@ import javax.inject.Singleton
 class AuthManager @Inject constructor(
     @ApplicationContext private val context: Context,
     private val moshi: Moshi,
+    private val qonversion: QonversionService,
 ) {
     private val prefs: SharedPreferences by lazy {
         val masterKey = MasterKey.Builder(context)
@@ -80,6 +82,8 @@ class AuthManager @Inject constructor(
             .putBoolean(KEY_IS_GUEST, false)
             .apply()
         _authState.value = AuthState.Authenticated(token, user)
+        // Sync identity with Qonversion so entitlements follow the user cross-device
+        qonversion.identify(user.id)
     }
 
     fun continueAsGuest() {
@@ -100,6 +104,8 @@ class AuthManager @Inject constructor(
     fun clearSession() {
         prefs.edit().clear().apply()
         _authState.value = AuthState.Unauthenticated
+        // Reset Qonversion to anonymous user
+        qonversion.logout()
     }
 
     companion object {

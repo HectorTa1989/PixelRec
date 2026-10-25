@@ -129,6 +129,9 @@ dependencies {
     // WorkManager
     implementation(libs.work.runtime)
 
+    // Qonversion — In-App Purchase management
+    implementation(libs.qonversion)
+
     // Coroutines
     implementation(libs.coroutines.android)
 }
