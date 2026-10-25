@@ -340,34 +340,6 @@ struct SetupIdleView: View {
     }
 }
 
-            Spacer().frame(height: 24)
-
-            // Broadcast button (other apps)
-            Divider().background(Color.surfaceBorder).padding(.horizontal, 24)
-            Spacer().frame(height: 20)
-
-            Button(action: onStartBroadcast) {
-                HStack {
-                    Image(systemName: "tv.and.mediabox").foregroundColor(.brandCyan)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Record Any App").font(.subheadline.weight(.semibold)).foregroundColor(.textPrimary)
-                        Text("Uses iOS Broadcast Extension").font(.caption).foregroundColor(.textMuted)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right").foregroundColor(.textMuted).font(.caption)
-                }
-                .padding(16)
-                .background(Color.surface)
-                .clipShape(RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.brandCyan.opacity(0.4), lineWidth: 1))
-            }
-            .padding(.horizontal, 24)
-
-            Spacer()
-        }
-    }
-}
-
 // ── Active Recording ──────────────────────────────────────────────────────────
 
 struct RecordingActiveView: View {

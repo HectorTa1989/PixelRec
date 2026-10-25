@@ -1,5 +1,5 @@
 // Copyright (c) 2025 HectorTa1989. All rights reserved.
-// PixelRec iOS — Proprietary
+// PixelRec iOS â€” Proprietary
 
 import SwiftUI
 import Qonversion
@@ -265,8 +265,8 @@ struct PaywallView: View {
 
             Text(
                 vm.isAnnual
-                    ? "\(vm.selectedTier.annualPrice)/year — billed annually via App Store"
-                    : "\(vm.selectedTier.monthlyPrice)/month — billed monthly via App Store"
+                    ? "\(vm.selectedTier.annualPrice)/year â€” billed annually via App Store"
+                    : "\(vm.selectedTier.monthlyPrice)/month â€” billed monthly via App Store"
             )
             .font(.caption)
             .foregroundColor(.textMuted)
