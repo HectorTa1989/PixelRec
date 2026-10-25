@@ -26,7 +26,18 @@ jobs:
         run: xcodegen generate --spec project.yml
       - name: Resolve package dependencies
         working-directory: ios
-        run: xcodebuild -resolvePackageDependencies -project PixelRec.xcodeproj -scheme PixelRec
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if xcodebuild -resolvePackageDependencies -project PixelRec.xcodeproj -scheme PixelRec; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Package resolution attempt $attempt failed; retrying shortly."
+              sleep $((attempt * 15))
+            fi
+          done
+          exit 1
       - name: Build without signing
         working-directory: ios
         run: >-
