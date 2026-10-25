@@ -22,6 +22,17 @@ enum QProduct {
     static let salesAnnual    = "pixelrec_sales_annual"
 }
 
+enum QonversionServiceError: LocalizedError {
+    case productNotFound(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .productNotFound(let id):
+            return "The App Store product '\(id)' is not available."
+        }
+    }
+}
+
 // MARK: - Service Protocol
 
 protocol BillingServiceProtocol {
@@ -66,11 +77,15 @@ actor QonversionService: BillingServiceProtocol {
     }
 
     func purchase(productId: String) async throws {
-        _ = try await Qonversion.shared().purchaseProduct(withID: productId)
+        let products = try await Qonversion.shared().products()
+        guard let product = products[productId] else {
+            throw QonversionServiceError.productNotFound(productId)
+        }
+        _ = try await Qonversion.shared().purchase(product)
     }
 
     func restore() async throws {
-        _ = try await Qonversion.shared().restoreEntitlements()
+        _ = try await Qonversion.shared().restore()
     }
 
     func identify(userId: String) async {

@@ -151,6 +151,14 @@ struct Recording: Codable, Identifiable, Equatable {
     }
 }
 
+extension Recording: Hashable {
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
+        hasher.combine(status)
+        hasher.combine(updatedAt)
+    }
+}
+
 struct RecordingStatus: Decodable {
     let status: String
     let shareUrl: String?
