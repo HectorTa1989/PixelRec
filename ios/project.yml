@@ -26,6 +26,10 @@ targets:
     platform: iOS
     sources:
       - path: PixelRec
+        excludes:
+          - Resources/LaunchScreen.storyboard
+      - path: PixelRec/Resources/LaunchScreen.storyboard
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.pixelrec.app
