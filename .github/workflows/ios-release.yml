@@ -104,11 +104,14 @@ jobs:
         working-directory: ios
         shell: bash
         run: |
+          export_plist="$RUNNER_TEMP/ExportOptions.plist"
+          cp ExportOptions.plist "$export_plist"
+          /usr/libexec/PlistBuddy -c "Add :teamID string $APPLE_TEAM_ID" "$export_plist"
           set +e
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/PixelRec.xcarchive" \
             -exportPath "$RUNNER_TEMP/PixelRec-export" \
-            -exportOptionsPlist ExportOptions.plist \
+            -exportOptionsPlist "$export_plist" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$ASC_KEY_PATH" \
             -authenticationKeyID "$APPLE_KEY_ID" \
