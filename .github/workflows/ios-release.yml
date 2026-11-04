@@ -13,7 +13,9 @@ concurrency:
 jobs:
   archive-and-upload:
     name: Archive, cloud sign, and upload
-    runs-on: macos-15
+    # Use the Intel macOS 15 pool. The arm64 pool intermittently fails to acquire
+    # a hosted runner before the job starts.
+    runs-on: macos-15-intel
     timeout-minutes: 60
     env:
       APPLE_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
