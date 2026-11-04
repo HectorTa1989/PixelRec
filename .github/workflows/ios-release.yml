@@ -102,13 +102,14 @@ jobs:
             exit "$archive_status"
           fi
 
-      - name: Export and upload to App Store Connect
+      - name: Export signed IPA
         working-directory: ios
         shell: bash
         run: |
           export_plist="$RUNNER_TEMP/ExportOptions.plist"
           cp ExportOptions.plist "$export_plist"
           /usr/libexec/PlistBuddy -c "Add :teamID string $APPLE_TEAM_ID" "$export_plist"
+          /usr/libexec/PlistBuddy -c "Set :destination string export" "$export_plist"
           set +e
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/PixelRec.xcarchive" \
@@ -139,6 +140,29 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Upload IPA to App Store Connect
+        working-directory: ios
+        shell: bash
+        run: |
+          ipa_path="$(find "$RUNNER_TEMP/PixelRec-export" -maxdepth 1 -type f -name '*.ipa' -print -quit)"
+          if [ -z "$ipa_path" ]; then
+            echo "::error::No IPA was produced by the export step."
+            exit 1
+          fi
+
+          key_dir="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$key_dir"
+          cp "$ASC_KEY_PATH" "$key_dir/AuthKey_${APPLE_KEY_ID}.p8"
+          chmod 600 "$key_dir/AuthKey_${APPLE_KEY_ID}.p8"
+
+          set -o pipefail
+          xcrun altool \
+            --upload-app \
+            --file "$ipa_path" \
+            --type ios \
+            --apiKey "$APPLE_KEY_ID" \
+            --apiIssuer "$APPLE_ISSUER_ID" 2>&1 | tee "$RUNNER_TEMP/upload.log"
+
       - name: Upload release logs on failure
         if: failure()
         uses: actions/upload-artifact@v7
@@ -147,5 +171,6 @@ jobs:
           path: |
             ${{ runner.temp }}/archive.log
             ${{ runner.temp }}/export.log
+            ${{ runner.temp }}/upload.log
           if-no-files-found: ignore
           retention-days: 7
