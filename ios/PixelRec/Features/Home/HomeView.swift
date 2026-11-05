@@ -65,7 +65,7 @@ struct HomeView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     HStack(spacing: 0) {
-                        Text("Pixel").font(.title2.bold()).foregroundColor(.textPrimary)
+                        Text("Pix").font(.title2.bold()).foregroundColor(.textPrimary)
                         Text("Rec").font(.title2.bold()).foregroundColor(.brand)
                     }
                 }

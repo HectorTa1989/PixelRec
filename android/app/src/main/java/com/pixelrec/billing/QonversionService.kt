@@ -1,15 +1,15 @@
 package com.pixelrec.billing
 
+import android.app.Activity
 import android.app.Application
 import com.qonversion.android.sdk.Qonversion
 import com.qonversion.android.sdk.QonversionConfig
-import com.qonversion.android.sdk.dto.QEntitlement
+import com.qonversion.android.sdk.dto.QLaunchMode
 import com.qonversion.android.sdk.dto.QPurchaseModel
+import com.qonversion.android.sdk.dto.entitlements.QEntitlement
 import com.qonversion.android.sdk.dto.products.QProduct
 import com.qonversion.android.sdk.listeners.QonversionEntitlementsCallback
 import com.qonversion.android.sdk.listeners.QonversionProductsCallback
-import com.qonversion.android.sdk.listeners.QonversionPurchaseCallback
-import com.qonversion.android.sdk.listeners.QonversionRestoreCallback
 import com.qonversion.android.sdk.dto.QonversionError
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -48,7 +48,7 @@ class QonversionService @Inject constructor() {
             val config = QonversionConfig.Builder(
                 app,
                 PROJECT_KEY,
-                QonversionConfig.SubscriptionManagement
+                QLaunchMode.SubscriptionManagement
             ).build()
             Qonversion.initialize(config)
         }
@@ -58,7 +58,7 @@ class QonversionService @Inject constructor() {
 
     suspend fun checkEntitlements(): Map<String, QEntitlement> =
         suspendCancellableCoroutine { cont ->
-            Qonversion.shared().checkEntitlements(object : QonversionEntitlementsCallback {
+            Qonversion.shared.checkEntitlements(object : QonversionEntitlementsCallback {
                 override fun onSuccess(entitlements: Map<String, QEntitlement>) =
                     cont.resume(entitlements)
                 override fun onError(error: QonversionError) =
@@ -84,7 +84,7 @@ class QonversionService @Inject constructor() {
     }
 
     fun isActive(entitlementId: String, callback: (Boolean) -> Unit) {
-        Qonversion.shared().checkEntitlements(object : QonversionEntitlementsCallback {
+        Qonversion.shared.checkEntitlements(object : QonversionEntitlementsCallback {
             override fun onSuccess(entitlements: Map<String, QEntitlement>) =
                 callback(entitlements[entitlementId]?.isActive == true)
             override fun onError(error: QonversionError) = callback(false)
@@ -95,7 +95,7 @@ class QonversionService @Inject constructor() {
 
     suspend fun fetchProducts(): Map<String, QProduct> =
         suspendCancellableCoroutine { cont ->
-            Qonversion.shared().products(object : QonversionProductsCallback {
+            Qonversion.shared.products(object : QonversionProductsCallback {
                 override fun onSuccess(products: Map<String, QProduct>) =
                     cont.resume(products)
                 override fun onError(error: QonversionError) =
@@ -105,29 +105,37 @@ class QonversionService @Inject constructor() {
 
     // -- Purchase --------------------------------------------------------------
 
-    suspend fun purchase(productId: String): Map<String, QEntitlement> =
+    suspend fun purchase(activity: Activity, productId: String): Map<String, QEntitlement> =
         suspendCancellableCoroutine { cont ->
-            Qonversion.shared().purchase(
-                QPurchaseModel(productId),
-                object : QonversionPurchaseCallback {
-                    override fun onSuccess(entitlements: Map<String, QEntitlement>) =
-                        cont.resume(entitlements)
-                    override fun onError(error: QonversionError, userCanceled: Boolean) {
-                        if (!userCanceled) {
-                            cont.resumeWithException(Exception(error.additionalMessage ?: error.description))
-                        } else {
-                            cont.resume(emptyMap())
-                        }
+            Qonversion.shared.products(object : QonversionProductsCallback {
+                override fun onSuccess(products: Map<String, QProduct>) {
+                    val product = products.values.firstOrNull {
+                        it.storeID == productId || it.qonversionID == productId
                     }
+                    if (product == null) {
+                        cont.resumeWithException(Exception("Product $productId is not available from Qonversion"))
+                        return
+                    }
+                    Qonversion.shared.purchase(
+                        activity,
+                        product.toPurchaseModel(),
+                        object : QonversionEntitlementsCallback {
+                            override fun onSuccess(entitlements: Map<String, QEntitlement>) = cont.resume(entitlements)
+                            override fun onError(error: QonversionError) =
+                                cont.resumeWithException(Exception(error.additionalMessage ?: error.description))
+                        }
+                    )
                 }
-            )
+                override fun onError(error: QonversionError) =
+                    cont.resumeWithException(Exception(error.additionalMessage ?: error.description))
+            })
         }
 
     // -- Restore ---------------------------------------------------------------
 
     suspend fun restore(): Map<String, QEntitlement> =
         suspendCancellableCoroutine { cont ->
-            Qonversion.shared().restore(object : QonversionRestoreCallback {
+            Qonversion.shared.restore(object : QonversionEntitlementsCallback {
                 override fun onSuccess(entitlements: Map<String, QEntitlement>) =
                     cont.resume(entitlements)
                 override fun onError(error: QonversionError) =
@@ -138,10 +146,10 @@ class QonversionService @Inject constructor() {
     // -- Identity --------------------------------------------------------------
 
     fun identify(userId: String) {
-        Qonversion.shared().identify(userId)
+        Qonversion.shared.identify(userId)
     }
 
     fun logout() {
-        Qonversion.shared().logout()
+        Qonversion.shared.logout()
     }
 }

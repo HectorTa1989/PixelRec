@@ -73,7 +73,7 @@ struct EditorView: View {
                                 Text("Watermark Active")
                                     .font(.subheadline.bold())
                                     .foregroundColor(.pixelError)
-                                Text("A 'Created with PixelRec' watermark will be added to exported video. Upgrade to remove.")
+                                Text("A 'Created with PixRec' watermark will be added to exported video. Upgrade to remove.")
                                     .font(.caption)
                                     .foregroundColor(.textSecondary)
                             }
@@ -232,7 +232,7 @@ struct EditorView: View {
             Button("Upgrade Plan") { showBillingSheet = true }
             Button("Maybe Later", role: .cancel) {}
         } message: {
-            Text("The feature '\(upgradeFeatureName)' is exclusive to PixelRec VIP & Pro users. Upgrade now to get 1080p/4K recordings, FaceCam overlays, no watermarks, cloud storage, and AI features!")
+            Text("The feature '\(upgradeFeatureName)' is exclusive to PixRec VIP & Pro users. Upgrade now to get 1080p/4K recordings, FaceCam overlays, no watermarks, cloud storage, and AI features!")
         }
         .fullScreenCover(isPresented: $showInterstitial) {
             InterstitialAdView(countdown: $interstitialCountdown)
@@ -342,7 +342,7 @@ struct InterstitialAdView: View {
                 Text("Sponsored Ad").font(.subheadline.bold()).foregroundColor(.textSecondary)
                 Spacer().frame(height: 30)
                 Image(systemName: "star.fill").font(.system(size: 72)).foregroundColor(.brand)
-                Text("PixelRec Premium").font(.title.bold()).foregroundColor(.textPrimary)
+                Text("PixRec Premium").font(.title.bold()).foregroundColor(.textPrimary)
                 Text("Ad ends in \(countdown) seconds...").foregroundColor(.textMuted)
                 ProgressView().tint(.brand).padding()
             }

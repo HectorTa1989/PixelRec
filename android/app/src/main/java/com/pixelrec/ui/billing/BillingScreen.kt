@@ -1,5 +1,6 @@
 ﻿package com.pixelrec.ui.billing
 
+import android.app.Activity
 import androidx.compose.animation.*
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.*
@@ -15,6 +16,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -138,7 +140,7 @@ class BillingViewModel @Inject constructor(
         _uiState.value = current.copy(isAnnual = annual)
     }
 
-    fun purchase() {
+    fun purchase(activity: Activity) {
         val current = _uiState.value as? BillingUiState.Ready ?: return
         if (current.isPurchasing) return
         _uiState.value = current.copy(isPurchasing = true)
@@ -146,7 +148,7 @@ class BillingViewModel @Inject constructor(
                         else current.selectedTier.monthlyProductId
         viewModelScope.launch {
             try {
-                qonversion.purchase(productId)
+                qonversion.purchase(activity, productId)
                 _snackbar.emit("Purchase successful! Welcome to ${current.selectedTier.name}.")
                 refreshPlan()
             } catch (e: Exception) {
@@ -180,6 +182,7 @@ fun BillingScreen(
 ) {
     val uiState by vm.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
 
     LaunchedEffect(Unit) {
         vm.snackbar.collect { msg -> snackbarHostState.showSnackbar(msg) }
@@ -223,7 +226,7 @@ fun BillingScreen(
                         state = state,
                         onSelectTier = vm::selectTier,
                         onSetAnnual  = vm::setAnnual,
-                        onPurchase   = vm::purchase,
+                        onPurchase   = { (context as? Activity)?.let(vm::purchase) },
                         onRestore    = vm::restore,
                     )
                 }

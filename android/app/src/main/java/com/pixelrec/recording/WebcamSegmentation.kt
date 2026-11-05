@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageProxy
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.segmentation.selfie.SelfieSegmenterOptions
@@ -25,6 +26,7 @@ import kotlin.coroutines.resumeWithException
  *
  * Usage: Call [processFrame] on each camera frame from CameraX ImageAnalysis.
  */
+@androidx.annotation.OptIn(markerClass = [ExperimentalGetImage::class])
 class WebcamSegmentation(context: Context) {
 
     enum class Mode { NONE, BLUR, REMOVE }

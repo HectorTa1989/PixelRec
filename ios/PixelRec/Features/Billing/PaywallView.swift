@@ -172,7 +172,7 @@ struct PaywallView: View {
                     .scaleEffect(1.5)
             }
         }
-        .navigationTitle("Upgrade PixelRec")
+        .navigationTitle("Upgrade PixRec")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .alert(item: $vm.alert) { a in
@@ -197,7 +197,7 @@ struct PaywallView: View {
                 )
                 .padding(.top, 8)
 
-            Text("Unlock PixelRec Pro")
+            Text("Unlock PixRec Pro")
                 .font(.title.bold())
                 .foregroundColor(.textPrimary)
 
