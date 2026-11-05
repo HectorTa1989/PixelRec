@@ -109,7 +109,10 @@ jobs:
           export_plist="$RUNNER_TEMP/ExportOptions.plist"
           cp ExportOptions.plist "$export_plist"
           /usr/libexec/PlistBuddy -c "Add :teamID string $APPLE_TEAM_ID" "$export_plist"
-          /usr/libexec/PlistBuddy -c "Set :destination string export" "$export_plist"
+          # PlistBuddy's `Set` command takes only the key and value. Including
+          # `string` here makes the literal value "string export", which Xcode
+          # rejects even though it reports `export` as an allowed destination.
+          /usr/libexec/PlistBuddy -c "Set :destination export" "$export_plist"
           set +e
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/PixelRec.xcarchive" \
