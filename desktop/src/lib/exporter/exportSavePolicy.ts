@@ -39,8 +39,8 @@ export function describeBlockedInMemoryExportSave({
 }): string {
 	const normalizedExtension = normalizeExportExtension(extension) || "export";
 	if (isExportTooLargeForInMemorySave(blobSize)) {
-		return `The ${normalizedExtension.toUpperCase()} export is too large to save through the legacy in-memory path. Please retry the export so PixelRec can save it through the temp-file streaming path.`;
+		return `The ${normalizedExtension.toUpperCase()} export is too large to save through the legacy in-memory path. Please retry the export so PixRec can save it through the temp-file streaming path.`;
 	}
 
-	return `The ${normalizedExtension.toUpperCase()} export could not be saved through the temp-file streaming path, and PixelRec will not fall back to the legacy in-memory path for MP4 exports. Please retry the export.`;
+	return `The ${normalizedExtension.toUpperCase()} export could not be saved through the temp-file streaming path, and PixRec will not fall back to the legacy in-memory path for MP4 exports. Please retry the export.`;
 }

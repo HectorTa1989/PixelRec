@@ -267,7 +267,7 @@ class ScreenRecorderService : Service() {
                 "Screen Recording",
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "PixelRec is recording your screen"
+                description = "PixRec is recording your screen"
                 setShowBadge(false)
             }
             getSystemService(NotificationManager::class.java)
@@ -286,7 +286,7 @@ class ScreenRecorderService : Service() {
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Recording in progress")
-            .setContentText("Tap to return to PixelRec")
+            .setContentText("Tap to return to PixRec")
             .setSmallIcon(R.drawable.ic_record)
             .setOngoing(true)
             .setCategory(Notification.CATEGORY_SERVICE)

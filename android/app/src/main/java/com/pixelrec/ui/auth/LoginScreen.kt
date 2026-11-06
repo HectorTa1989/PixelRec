@@ -69,7 +69,7 @@ fun LoginScreen(
             Spacer(Modifier.height(24.dp))
 
             Text(
-                text = "Welcome to PixelRec",
+                text = "Welcome to PixRec",
                 style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                 color = TextPrimary,
             )

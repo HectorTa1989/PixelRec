@@ -488,7 +488,7 @@ export function ExportSettingsMenu({
 		<div className="mb-3 mt-1 flex items-center justify-between rounded-xl border border-foreground/[0.07] bg-foreground/[0.03] px-3 py-2">
 			<div className="flex flex-col gap-0.5">
 				<span className="text-[11px] font-medium text-foreground">
-					Made with PixelRec
+					Made with PixRec
 				</span>
 				<span className="text-[10px] text-muted-foreground">
 					Subtle branded badge on export

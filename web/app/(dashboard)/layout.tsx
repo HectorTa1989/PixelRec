@@ -37,7 +37,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {/* Logo */}
         <div className="flex h-14 items-center gap-2 border-b border-white/[0.06] px-4">
           <div className="flex h-7 w-7 items-center justify-center rounded-md bg-indigo-600 text-xs">⬛</div>
-          <span className="font-semibold tracking-tight">PixelRec</span>
+          <span className="font-semibold tracking-tight">PixRec</span>
         </div>
 
         {/* Nav */}

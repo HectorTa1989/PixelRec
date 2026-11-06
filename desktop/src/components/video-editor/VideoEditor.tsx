@@ -6279,7 +6279,7 @@ export default function VideoEditor() {
 											{showPixelRecWatermark && (
 												<div className="pointer-events-none absolute bottom-3 right-3 z-50 flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 backdrop-blur-sm">
 													<span className="text-[9px] font-semibold tracking-widest text-white/70 uppercase">Made with</span>
-													<span className="text-[9px] font-bold text-white">PixelRec</span>
+													<span className="text-[9px] font-bold text-white">PixRec</span>
 												</div>
 											)}
 										</div>

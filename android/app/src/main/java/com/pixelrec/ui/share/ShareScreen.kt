@@ -139,7 +139,7 @@ fun ShareScreen(
                         Button(
                             onClick = {
                                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                cm.setPrimaryClip(ClipData.newPlainText("PixelRec Share Link", s.link.shareUrl))
+                                cm.setPrimaryClip(ClipData.newPlainText("PixRec Share Link", s.link.shareUrl))
                                 copied = true
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = if (copied) Success else Brand400),

@@ -8,12 +8,12 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: { default: "PixelRec", template: "%s · PixelRec" },
+  title: { default: "PixRec", template: "%s · PixRec" },
   description: "AI-powered screen recording — record, enhance, and share product demos.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://app.pixelrec.io"),
   openGraph: {
     type: "website",
-    siteName: "PixelRec",
+    siteName: "PixRec",
     images: [{ url: "/og.png", width: 1200, height: 630 }],
   },
   twitter: { card: "summary_large_image" },

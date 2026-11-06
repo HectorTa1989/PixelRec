@@ -3415,7 +3415,7 @@ export class FrameRenderer {
 			const padX = Math.round(10 * scale);
 			const padY = Math.round(6 * scale);
 			const margin = Math.round(16 * scale);
-			const label = "Made with PixelRec";
+			const label = "Made with PixRec";
 			ctx.save();
 			ctx.font = `600 ${fontSize}px 'SF Pro Display', 'Helvetica Neue', sans-serif`;
 			ctx.textBaseline = "middle";

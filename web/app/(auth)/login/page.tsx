@@ -42,7 +42,7 @@ export default function LoginPage() {
           <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600">
             <span className="text-2xl">⬛</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">PixelRec</h1>
+          <h1 className="text-2xl font-bold tracking-tight">PixRec</h1>
           <p className="mt-1 text-sm text-white/50">
             {mode === "login" ? "Sign in to your account" : "Create your account"}
           </p>

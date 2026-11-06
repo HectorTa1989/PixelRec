@@ -156,7 +156,7 @@ export function AIPanel({
     return (
       <div className="flex flex-col gap-3 p-4">
         <p className="text-sm text-foreground/60">
-          Sign in to PixelRec to unlock AI features: script generation, voiceover, and smart zoom
+          Sign in to PixRec to unlock AI features: script generation, voiceover, and smart zoom
           suggestions.
         </p>
         <button

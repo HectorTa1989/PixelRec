@@ -75,7 +75,7 @@ class WatermarkService:
         self,
         input_path: str,
         output_path: str,
-        text: str = "PixelRec",
+        text: str = "PixRec",
         position: str = "bottom-right",
         opacity: float = 0.4,
         font_size: int = 24,

@@ -85,7 +85,7 @@
 		"connectedZoomDuration": "Длительность интервала",
 		"connectedZoomEasing": "Кривая панорамирования",
 		"zoomEasingOptions": {
-			"PixelRec": "PixelRec",
+			"PixelRec": "PixRec",
 			"glide": "Плавно",
 			"smooth": "Мягко",
 			"snappy": "Резко",

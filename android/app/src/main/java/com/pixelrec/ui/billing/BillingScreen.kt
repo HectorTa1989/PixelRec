@@ -306,7 +306,7 @@ private fun BillingHeader() {
         ) {
             Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = Color.White, modifier = Modifier.size(36.dp))
         }
-        Text("Unlock PixelRec Pro", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+        Text("Unlock PixRec Pro", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 22.sp)
         Text(
             "Turn recordings into polished product stories.\nAI-powered. One click.",
             color = TextMuted,

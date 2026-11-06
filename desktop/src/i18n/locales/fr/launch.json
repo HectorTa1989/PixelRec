@@ -50,8 +50,8 @@
 			"checkingTitle": "Vérification des mises à jour...",
 			"downloadingTitle": "Téléchargement de la mise à jour...",
 			"errorTitle": "Échec de la vérification des mises à jour. Cliquez pour réessayer.",
-			"upToDateTitle": "PixelRec {{version}} est à jour.",
-			"availableTitle": "PixelRec {{version}} est disponible.",
+			"upToDateTitle": "PixRec {{version}} est à jour.",
+			"availableTitle": "PixRec {{version}} est disponible.",
 			"availableGenericTitle": "Une mise à jour est disponible."
 		}
 	},
@@ -67,10 +67,10 @@
 		"share": "Partager"
 	},
 	"permissions": {
-		"screenRecordingNeeded": "PixelRec nécessite l’autorisation d’enregistrement d’écran avant de commencer. Les paramètres système ont été ouverts. Après l’avoir activée, quittez et relancez PixelRec.",
-		"screenRecordingMissing": "L’autorisation d’enregistrement d’écran est toujours manquante. Les paramètres système ont été ouverts à nouveau. Activez-la, puis quittez et relancez PixelRec avant d’enregistrer.",
-		"accessibilityNeeded": "PixelRec nécessite également l’autorisation d’accessibilité pour le suivi du curseur. Les paramètres système ont été ouverts. Après l’avoir activée, quittez et relancez PixelRec.",
-		"accessibilityMissing": "L’autorisation d’accessibilité est toujours manquante. Les paramètres système ont été ouverts à nouveau. Activez-la, puis quittez et relancez PixelRec avant d’enregistrer.",
+		"screenRecordingNeeded": "PixRec nécessite l’autorisation d’enregistrement d’écran avant de commencer. Les paramètres système ont été ouverts. Après l’avoir activée, quittez et relancez PixRec.",
+		"screenRecordingMissing": "L’autorisation d’enregistrement d’écran est toujours manquante. Les paramètres système ont été ouverts à nouveau. Activez-la, puis quittez et relancez PixRec avant d’enregistrer.",
+		"accessibilityNeeded": "PixRec nécessite également l’autorisation d’accessibilité pour le suivi du curseur. Les paramètres système ont été ouverts. Après l’avoir activée, quittez et relancez PixRec.",
+		"accessibilityMissing": "L’autorisation d’accessibilité est toujours manquante. Les paramètres système ont été ouverts à nouveau. Activez-la, puis quittez et relancez PixRec avant d’enregistrer.",
 		"selectSource": "Veuillez sélectionner une source à enregistrer",
 		"systemAudioUnavailable": "L’audio système n’est pas disponible pour cette source. L’enregistrement continuera sans audio système.",
 		"microphoneDenied": "L’accès au microphone a été refusé. L’enregistrement continuera sans audio du microphone.",

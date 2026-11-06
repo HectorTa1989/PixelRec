@@ -161,7 +161,7 @@ async def process_recording(recording_id: str, plan: str) -> None:
                                     )
                             else:
                                 output_path = await watermark_service.apply_text_watermark(
-                                    video_path, wm_path, text=brand_kit.name or "PixelRec"
+                                    video_path, wm_path, text=brand_kit.name or "PixRec"
                                 )
                         except Exception as wm_err:
                             logger.warning(f"Watermark failed, skipping: {wm_err}")

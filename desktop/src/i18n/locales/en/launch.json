@@ -50,8 +50,8 @@
 			"checkingTitle": "Checking for updates...",
 			"downloadingTitle": "Downloading update...",
 			"errorTitle": "Update check failed. Click to retry.",
-			"upToDateTitle": "PixelRec {{version}} is up to date.",
-			"availableTitle": "PixelRec {{version}} is available.",
+			"upToDateTitle": "PixRec {{version}} is up to date.",
+			"availableTitle": "PixRec {{version}} is available.",
 			"availableGenericTitle": "An update is available."
 		}
 	},
@@ -67,10 +67,10 @@
 		"share": "Share"
 	},
 	"permissions": {
-		"screenRecordingNeeded": "PixelRec needs Screen Recording permission before you start. System Settings has been opened. After enabling it, quit and reopen PixelRec.",
-		"screenRecordingMissing": "Screen Recording permission is still missing. System Settings has been opened again. Enable it, then quit and reopen PixelRec before recording.",
-		"accessibilityNeeded": "PixelRec also needs Accessibility permission for cursor tracking. System Settings has been opened. After enabling it, quit and reopen PixelRec.",
-		"accessibilityMissing": "Accessibility permission is still missing. System Settings has been opened again. Enable it, then quit and reopen PixelRec before recording.",
+		"screenRecordingNeeded": "PixRec needs Screen Recording permission before you start. System Settings has been opened. After enabling it, quit and reopen PixRec.",
+		"screenRecordingMissing": "Screen Recording permission is still missing. System Settings has been opened again. Enable it, then quit and reopen PixRec before recording.",
+		"accessibilityNeeded": "PixRec also needs Accessibility permission for cursor tracking. System Settings has been opened. After enabling it, quit and reopen PixRec.",
+		"accessibilityMissing": "Accessibility permission is still missing. System Settings has been opened again. Enable it, then quit and reopen PixRec before recording.",
 		"selectSource": "Please select a source to record",
 		"systemAudioUnavailable": "System audio is not available for this source. Recording will continue without system audio.",
 		"microphoneDenied": "Microphone access was denied. Recording will continue without microphone audio.",

@@ -63,7 +63,7 @@ fun RecordScreen(
             },
             text = {
                 Text(
-                    text = "The feature '$upgradeFeatureName' is exclusive to PixelRec VIP & Pro users. Upgrade now to get 1080p/4K recordings, FaceCam overlays, no watermarks, cloud storage, and advanced quality controls!",
+                    text = "The feature '$upgradeFeatureName' is exclusive to PixRec VIP & Pro users. Upgrade now to get 1080p/4K recordings, FaceCam overlays, no watermarks, cloud storage, and advanced quality controls!",
                     color = TextSecondary
                 )
             },
