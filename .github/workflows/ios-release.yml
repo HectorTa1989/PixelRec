@@ -58,6 +58,16 @@ jobs:
         working-directory: ios
         run: xcodegen generate --spec project.yml
 
+      - name: Verify Designer app icon is packaged
+        working-directory: ios
+        shell: bash
+        run: |
+          set -euo pipefail
+          icon="PixelRec/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"
+          test -f "$icon"
+          file "$icon"
+          sips -g pixelWidth -g pixelHeight "$icon" | grep -q '1024'
+
       - name: Install App Store Connect private key
         shell: bash
         run: |
