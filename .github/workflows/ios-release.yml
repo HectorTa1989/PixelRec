@@ -2,6 +2,10 @@ name: Upload iOS build to App Store Connect
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-release.yml"
 
 permissions:
   contents: read
