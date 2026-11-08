@@ -1,7 +1,7 @@
 {
 	"app": {
-		"name": "PixelRec",
-		"editorTitle": "PixelRec Editor",
+		"name": "PixRec",
+		"editorTitle": "PixRec Editor",
 		"subtitle": "Enregistrement et édition d’écran",
 		"language": "Langue",
 		"manageRecordings": "Ouvrir le dossier des enregistrements"

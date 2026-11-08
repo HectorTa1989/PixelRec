@@ -87,7 +87,7 @@ struct RecordSetupView: View {
                 }
                 Button("Maybe Later", role: .cancel) {}
             } message: {
-                Text("The feature '\(upgradeFeatureName)' is exclusive to PixelRec VIP & Pro users. Upgrade now to get 1080p/4K recordings, FaceCam overlays, no watermarks, cloud storage, and AI features!")
+                Text("The feature '\(upgradeFeatureName)' is exclusive to PixRec VIP & Pro users. Upgrade now to get 1080p/4K recordings, FaceCam overlays, no watermarks, cloud storage, and AI features!")
             }
         }
     }
@@ -149,7 +149,7 @@ struct SetupIdleView: View {
             .buttonStyle(.plain)
 
             Text("Record this app").font(.headline).foregroundColor(.textPrimary).padding(.top, 16)
-            Text("Captures PixelRec's own screen").font(.caption).foregroundColor(.textMuted).padding(.top, 4)
+            Text("Captures PixRec's own screen").font(.caption).foregroundColor(.textMuted).padding(.top, 4)
 
             Spacer().frame(height: 32)
 
@@ -424,7 +424,7 @@ struct BroadcastPickerSheet: View {
                 Spacer()
                 Image(systemName: "tv.and.mediabox").font(.system(size: 56)).foregroundColor(.brandCyan)
                 Text("Record Any App").font(.title2.bold()).foregroundColor(.textPrimary)
-                Text("Tap the button below to start the Broadcast Extension. You can then switch to any app and PixelRec will record it.")
+                Text("Tap the button below to start the Broadcast Extension. You can then switch to any app and PixRec will record it.")
                     .font(.subheadline).foregroundColor(.textMuted)
                     .multilineTextAlignment(.center).padding(.horizontal, 32)
 
@@ -448,7 +448,7 @@ struct BroadcastPickerSheet: View {
 struct BroadcastPickerRepresentable: UIViewRepresentable {
     func makeUIView(context: Context) -> RPSystemBroadcastPickerView {
         let picker = RPSystemBroadcastPickerView()
-        picker.preferredExtension = "com.pixelrec.PixelRecBroadcast"
+        picker.preferredExtension = "com.pixelrec.app.PixelRecBroadcast"
         picker.showsMicrophoneButton = true
         return picker
     }

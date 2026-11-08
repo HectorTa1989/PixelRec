@@ -20,7 +20,7 @@ object MediaExporter {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, "$title.mp4")
                 put(MediaStore.MediaColumns.MIME_TYPE, "video/mp4")
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/PixelRec")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/PixRec")
                     put(MediaStore.MediaColumns.IS_PENDING, 1)
                 }
             }

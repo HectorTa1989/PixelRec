@@ -47,7 +47,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="PixelRec API",
+    title="PixRec API",
     version="1.0.0",
     description="AI-powered screen recording SaaS backend",
     lifespan=lifespan,

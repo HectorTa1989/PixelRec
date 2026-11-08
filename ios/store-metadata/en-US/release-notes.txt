@@ -1,0 +1,1 @@
+Welcome to PixRec! Initial release featuring AI-powered screen recording, FaceCam overlay, system broadcast support, and multi-format social exports.

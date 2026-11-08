@@ -27,6 +27,7 @@ val Surface700  = Color(0xFF16161F)   // card bg
 val Surface600  = Color(0xFF1E1E2E)   // elevated card
 val Surface500  = Color(0xFF2A2A3D)   // input / divider
 val Surface400  = Color(0xFF3D3D54)   // border
+val SurfaceBorder = Surface400
 
 val TextPrimary   = Color(0xFFF8F8FF)
 val TextSecondary = Color(0xFFAAAAAF)

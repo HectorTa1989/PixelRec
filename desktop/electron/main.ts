@@ -521,22 +521,22 @@ function syncDockIcon() {
 function getUpdateNotificationTitle(payload: UpdateToastPayload) {
 	switch (payload.phase) {
 		case "available":
-			return `PixelRec ${payload.version} is available`;
+			return `PixRec ${payload.version} is available`;
 		case "downloading":
-			return `Downloading PixelRec ${payload.version}`;
+			return `Downloading PixRec ${payload.version}`;
 		case "ready":
-			return `PixelRec ${payload.version} is ready`;
+			return `PixRec ${payload.version} is ready`;
 		case "error":
-			return `PixelRec ${payload.version} needs attention`;
+			return `PixRec ${payload.version} needs attention`;
 	}
 }
 
 function getUpdateNotificationBody(payload: UpdateToastPayload) {
 	switch (payload.phase) {
 		case "available":
-			return "Click to install the update and restart PixelRec.";
+			return "Click to install the update and restart PixRec.";
 		case "downloading":
-			return "PixelRec is downloading the update and will restart when it is ready.";
+			return "PixRec is downloading the update and will restart when it is ready.";
 		case "ready":
 			return "Click to install the downloaded update and restart.";
 		case "error":
@@ -711,7 +711,7 @@ ipcMain.handle("check-for-app-updates", async () => {
 function updateTrayMenu(recording: boolean = false) {
 	if (!tray) return;
 	const trayIcon = recording ? getRecordingTrayIcon() : getDefaultTrayIcon();
-	const trayToolTip = recording ? `Recording: ${selectedSourceName}` : "PixelRec";
+	const trayToolTip = recording ? `Recording: ${selectedSourceName}` : "PixRec";
 	const menuTemplate = recording
 		? [
 				{

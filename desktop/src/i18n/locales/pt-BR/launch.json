@@ -50,8 +50,8 @@
 			"checkingTitle": "Verificando atualizações...",
 			"downloadingTitle": "Baixando atualização...",
 			"errorTitle": "Falha ao verificar atualizações. Clique para tentar novamente.",
-			"upToDateTitle": "PixelRec {{version}} está atualizado.",
-			"availableTitle": "PixelRec {{version}} está disponível.",
+			"upToDateTitle": "PixRec {{version}} está atualizado.",
+			"availableTitle": "PixRec {{version}} está disponível.",
 			"availableGenericTitle": "Há uma atualização disponível."
 		}
 	},
@@ -67,10 +67,10 @@
 		"share": "Compartilhar"
 	},
 	"permissions": {
-		"screenRecordingNeeded": "O PixelRec precisa da permissão de Gravação de Tela antes de iniciar. Ajustes do Sistema foram abertos. Depois de ativar, feche e reabra o PixelRec.",
-		"screenRecordingMissing": "A permissão de Gravação de Tela ainda está ausente. Ajustes do Sistema foram abertos novamente. Ative e depois feche e reabra o PixelRec antes de gravar.",
-		"accessibilityNeeded": "O PixelRec também precisa da permissão de Acessibilidade para rastrear o cursor. Ajustes do Sistema foram abertos. Depois de ativar, feche e reabra o PixelRec.",
-		"accessibilityMissing": "A permissão de Acessibilidade ainda está ausente. Ajustes do Sistema foram abertos novamente. Ative e depois feche e reabra o PixelRec antes de gravar.",
+		"screenRecordingNeeded": "O PixRec precisa da permissão de Gravação de Tela antes de iniciar. Ajustes do Sistema foram abertos. Depois de ativar, feche e reabra o PixRec.",
+		"screenRecordingMissing": "A permissão de Gravação de Tela ainda está ausente. Ajustes do Sistema foram abertos novamente. Ative e depois feche e reabra o PixRec antes de gravar.",
+		"accessibilityNeeded": "O PixRec também precisa da permissão de Acessibilidade para rastrear o cursor. Ajustes do Sistema foram abertos. Depois de ativar, feche e reabra o PixRec.",
+		"accessibilityMissing": "A permissão de Acessibilidade ainda está ausente. Ajustes do Sistema foram abertos novamente. Ative e depois feche e reabra o PixRec antes de gravar.",
 		"selectSource": "Selecione uma fonte para gravar",
 		"systemAudioUnavailable": "O áudio do sistema não está disponível para esta fonte. A gravação continuará sem áudio do sistema.",
 		"microphoneDenied": "O acesso ao microfone foi negado. A gravação continuará sem áudio do microfone.",

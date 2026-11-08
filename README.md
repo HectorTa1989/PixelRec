@@ -362,6 +362,121 @@ npm run dev                      # http://localhost:3000
 docker-compose up -d
 ```
 
+## Build Commands
+
+The commands below are the canonical local build and verification commands. Run them from the repository root unless a `cd` command is shown.
+
+### Android APK / AAB
+
+```powershell
+cd android
+./gradlew.bat clean
+./gradlew.bat :app:assembleDebug       # Debug APK
+./gradlew.bat :app:installDebug        # Install on a connected device/emulator
+./gradlew.bat :app:lintDebug           # Android lint
+./gradlew.bat :app:testDebugUnitTest   # JVM unit tests
+./gradlew.bat :app:assembleRelease     # Release APK (configure signing for distribution)
+./gradlew.bat :app:bundleRelease       # Release AAB for Google Play
+```
+
+Generated files:
+
+- Debug APK: `android/app/build/outputs/apk/debug/app-debug.apk`
+- Release APK: `android/app/build/outputs/apk/release/app-release.apk`
+- Release AAB: `android/app/build/outputs/bundle/release/app-release.aab`
+
+On macOS/Linux, use `./gradlew` instead of `./gradlew.bat`.
+
+### iOS archive / IPA
+
+The App Store upload workflow requires Xcode 26 or later and App Store Connect API-key secrets. For a local project generation and build:
+
+```bash
+cd ios
+xcodegen generate --spec project.yml
+xcodebuild -resolvePackageDependencies -project PixelRec.xcodeproj -scheme PixelRec
+xcodebuild build \
+  -project PixelRec.xcodeproj \
+  -scheme PixelRec \
+  -configuration Release \
+  -destination 'generic/platform=iOS' \
+  CODE_SIGNING_ALLOWED=NO
+```
+
+To archive/export a signed IPA locally, use an authenticated Apple team and an export-options plist:
+
+```bash
+xcodebuild archive \
+  -project PixelRec.xcodeproj \
+  -scheme PixelRec \
+  -configuration Release \
+  -destination 'generic/platform=iOS' \
+  -archivePath "$RUNNER_TEMP/PixelRec.xcarchive"
+
+xcodebuild -exportArchive \
+  -archivePath "$RUNNER_TEMP/PixelRec.xcarchive" \
+  -exportPath "$RUNNER_TEMP/PixelRec-export" \
+  -exportOptionsPlist ExportOptions.plist
+```
+
+The authenticated CI archive, export, artifact upload, and App Store Connect upload are run with:
+
+```bash
+gh workflow run ios-release.yml --ref codex/ios-release-scaffold
+gh run list --workflow ios-release.yml --limit 5
+gh run watch <RUN_ID>
+```
+
+### macOS / Windows / Linux desktop
+
+```bash
+cd desktop
+npm install
+npm run dev
+npm run lint
+npm test
+npm run build        # Current platform
+npm run build:mac
+npm run build:win
+npm run build:linux
+```
+
+### Web dashboard
+
+```bash
+cd web
+npm install
+npm run dev
+npm run build
+npm start
+```
+
+### Backend and full stack
+
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\activate         # Windows
+pip install -r requirements.txt
+alembic upgrade head
+uvicorn main:app --reload --port 8000
+```
+
+In a second backend terminal, run the AI worker:
+
+```bash
+cd backend
+python -m workers.ai_worker
+```
+
+Or start the complete local stack with Docker:
+
+```bash
+docker-compose up -d
+docker-compose logs -f
+docker-compose down
+```
+
 ---
 
 ## Environment Variables

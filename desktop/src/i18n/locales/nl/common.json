@@ -1,7 +1,7 @@
 {
 	"app": {
-		"name": "PixelRec",
-		"editorTitle": "PixelRec Editor",
+		"name": "PixRec",
+		"editorTitle": "PixRec Editor",
 		"subtitle": "Schermopname en bewerking",
 		"language": "Taal",
 		"manageRecordings": "Opnamemap openen"

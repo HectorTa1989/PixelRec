@@ -50,8 +50,8 @@
 			"checkingTitle": "正在检查更新...",
 			"downloadingTitle": "正在下载更新...",
 			"errorTitle": "检查更新失败。点击重试。",
-			"upToDateTitle": "PixelRec {{version}} 已是最新版本。",
-			"availableTitle": "PixelRec {{version}} 可更新。",
+			"upToDateTitle": "PixRec {{version}} 已是最新版本。",
+			"availableTitle": "PixRec {{version}} 可更新。",
 			"availableGenericTitle": "有可用更新。"
 		}
 	},
@@ -67,10 +67,10 @@
 		"share": "共享"
 	},
 	"permissions": {
-		"screenRecordingNeeded": "PixelRec 需要屏幕录制权限才能开始。系统设置已打开。启用后请退出并重新打开 PixelRec。",
-		"screenRecordingMissing": "屏幕录制权限仍然缺失。系统设置已再次打开。请启用权限，然后退出并重新打开 PixelRec。",
-		"accessibilityNeeded": "PixelRec 还需要辅助功能权限以跟踪光标。系统设置已打开。启用后请退出并重新打开 PixelRec。",
-		"accessibilityMissing": "辅助功能权限仍然缺失。系统设置已再次打开。请启用权限，然后退出并重新打开 PixelRec。",
+		"screenRecordingNeeded": "PixRec 需要屏幕录制权限才能开始。系统设置已打开。启用后请退出并重新打开 PixRec。",
+		"screenRecordingMissing": "屏幕录制权限仍然缺失。系统设置已再次打开。请启用权限，然后退出并重新打开 PixRec。",
+		"accessibilityNeeded": "PixRec 还需要辅助功能权限以跟踪光标。系统设置已打开。启用后请退出并重新打开 PixRec。",
+		"accessibilityMissing": "辅助功能权限仍然缺失。系统设置已再次打开。请启用权限，然后退出并重新打开 PixRec。",
 		"selectSource": "请选择要录制的源",
 		"systemAudioUnavailable": "此源不支持系统音频。将继续录制但不包含系统音频。",
 		"microphoneDenied": "麦克风访问被拒绝。将继续录制但不包含麦克风音频。",

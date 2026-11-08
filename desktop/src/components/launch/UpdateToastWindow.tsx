@@ -48,15 +48,15 @@ function getToastTitle(payload: UpdateToastPayload) {
 
 	switch (payload.phase) {
 		case "available":
-			return `PixelRec ${payload.version} is available`;
+			return `PixRec ${payload.version} is available`;
 		case "downloading":
-			return `Installing PixelRec ${payload.version}`;
+			return `Installing PixRec ${payload.version}`;
 		case "ready":
-			return `PixelRec ${payload.version} is ready`;
+			return `PixRec ${payload.version} is ready`;
 		case "error":
 			return payload.primaryAction === "retry-check"
 				? "Could not check for updates"
-				: `PixelRec ${payload.version} needs attention`;
+				: `PixRec ${payload.version} needs attention`;
 	}
 }
 

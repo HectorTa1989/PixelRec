@@ -91,7 +91,7 @@ struct SettingsView: View {
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("This deletes your PixelRec account, cloud recordings, shared links, and associated data. Any Apple subscription continues until you cancel it in App Store subscription settings.")
+                Text("This deletes your PixRec account, cloud recordings, shared links, and associated data. Any Apple subscription continues until you cancel it in App Store subscription settings.")
             }
             .alert(
                 "Account Deletion Failed",

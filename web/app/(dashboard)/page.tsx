@@ -80,7 +80,7 @@ export default function DashboardPage() {
       {/* Download Desktop App CTA */}
       <div className="mb-8 flex items-center justify-between rounded-xl border border-indigo-500/20 bg-indigo-600/10 px-6 py-4">
         <div>
-          <p className="font-medium">Record with the PixelRec desktop app</p>
+          <p className="font-medium">Record with the PixRec desktop app</p>
           <p className="text-sm text-white/50">
             Built on Recordly — local-first recording with one-click cloud sync
           </p>

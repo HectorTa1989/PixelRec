@@ -13,7 +13,9 @@ concurrency:
 jobs:
   archive-and-upload:
     name: Archive, cloud sign, and upload
-    runs-on: macos-15
+    # App Store Connect requires builds made with the iOS 26 SDK. Use the Intel
+    # macOS 26 pool to provide Xcode 26 while avoiding the constrained arm64 pool.
+    runs-on: macos-26-intel
     timeout-minutes: 60
     env:
       APPLE_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
@@ -23,7 +25,7 @@ jobs:
       BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Validate release credentials
         shell: bash
@@ -44,8 +46,8 @@ jobs:
         run: |
           xcodebuild -version
           xcode_major="$(xcodebuild -version | awk '/Xcode/{split($2, version, "."); print version[1]}')"
-          if [ "$xcode_major" -lt 16 ]; then
-            echo "::error::App Store uploads currently require Xcode 16 or later."
+          if [ "$xcode_major" -lt 26 ]; then
+            echo "::error::App Store uploads currently require Xcode 26 or later."
             exit 1
           fi
 
@@ -100,13 +102,17 @@ jobs:
             exit "$archive_status"
           fi
 
-      - name: Export and upload to App Store Connect
+      - name: Export signed IPA
         working-directory: ios
         shell: bash
         run: |
           export_plist="$RUNNER_TEMP/ExportOptions.plist"
           cp ExportOptions.plist "$export_plist"
           /usr/libexec/PlistBuddy -c "Add :teamID string $APPLE_TEAM_ID" "$export_plist"
+          # PlistBuddy's `Set` command takes only the key and value. Including
+          # `string` here makes the literal value "string export", which Xcode
+          # rejects even though it reports `export` as an allowed destination.
+          /usr/libexec/PlistBuddy -c "Set :destination export" "$export_plist"
           set +e
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/PixelRec.xcarchive" \
@@ -128,7 +134,7 @@ jobs:
           fi
 
       - name: Preserve signed IPA as workflow artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: PixelRec-iOS-${{ github.run_number }}-${{ github.run_attempt }}
           path: |
@@ -137,13 +143,37 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Upload IPA to App Store Connect
+        working-directory: ios
+        shell: bash
+        run: |
+          ipa_path="$(find "$RUNNER_TEMP/PixelRec-export" -maxdepth 1 -type f -name '*.ipa' -print -quit)"
+          if [ -z "$ipa_path" ]; then
+            echo "::error::No IPA was produced by the export step."
+            exit 1
+          fi
+
+          key_dir="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$key_dir"
+          cp "$ASC_KEY_PATH" "$key_dir/AuthKey_${APPLE_KEY_ID}.p8"
+          chmod 600 "$key_dir/AuthKey_${APPLE_KEY_ID}.p8"
+
+          set -o pipefail
+          xcrun altool \
+            --upload-app \
+            --file "$ipa_path" \
+            --type ios \
+            --apiKey "$APPLE_KEY_ID" \
+            --apiIssuer "$APPLE_ISSUER_ID" 2>&1 | tee "$RUNNER_TEMP/upload.log"
+
       - name: Upload release logs on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ios-release-logs-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/archive.log
             ${{ runner.temp }}/export.log
+            ${{ runner.temp }}/upload.log
           if-no-files-found: ignore
           retention-days: 7

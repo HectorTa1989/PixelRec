@@ -51,7 +51,7 @@ function DevicesPanel({ token }: { token: string }) {
   useEffect(() => { load(); }, [load]);
 
   async function handleDeactivate(device: LicenseDevice) {
-    if (!confirm(`Deactivate "${device.device_name}"?\n\nYou can reactivate by opening PixelRec on that machine.`)) return;
+    if (!confirm(`Deactivate "${device.device_name}"?\n\nYou can reactivate by opening PixRec on that machine.`)) return;
     setDeactivating(device.id);
     try {
       await licenseDevices.deactivate(token, device.id);
@@ -113,7 +113,7 @@ function DevicesPanel({ token }: { token: string }) {
 
       {devices.length === 0 ? (
         <div className="rounded-xl border border-dashed border-white/10 py-8 text-center text-sm text-white/30">
-          No devices activated yet. Open PixelRec on your other machines to activate them.
+          No devices activated yet. Open PixRec on your other machines to activate them.
         </div>
       ) : (
         <div className="flex flex-col gap-3">
@@ -159,7 +159,7 @@ function DevicesPanel({ token }: { token: string }) {
 
       <p className="mt-3 text-xs text-white/25">
         Deactivating a device frees up a slot instantly. That machine will need to re-authenticate
-        with your account to use PixelRec again.
+        with your account to use PixRec again.
       </p>
     </div>
   );

@@ -1,0 +1,27 @@
+PIXREC APP REVIEW INFORMATION
+
+1. PHYSICAL-DEVICE VIDEO
+Video URL: [REPLACE WITH PUBLIC OR UNLISTED PHYSICAL-DEVICE RECORDING URL]
+The recording must begin at app launch on a physical iPhone running the latest iOS and show: Continue as Guest, recording and stopping a capture, editor/export, Record Any App/ReplayKit, optional sign-in, Billing & Plans/Restore Purchases, and Settings. If a disposable account is used, it must also show Settings > Account > Delete Account. PixRec has no public social feed, messaging, or user-to-user discovery, so content reporting and blocking are not applicable.
+
+2. PURPOSE AND AUDIENCE
+PixRec is a screen-recording and lightweight video-editing app for creators, product teams, educators, developers, support staff, and sales professionals. It solves the problem of turning an iPhone screen capture into a clear tutorial, product demo, bug report, or shareable presentation without a desktop workflow. Its value is fast capture, optional voice and FaceCam, annotations, editing, export, and optional AI-assisted processing in one workflow.
+
+3. ACCESS AND MAIN FEATURES
+No login is required for the main local workflow. At launch tap "Continue as Guest (Free Tier)." In the Record tab, optionally enable Microphone, tap the red record control, use the app, and tap Stop Recording. The result opens in the editor; export saves to Photos after permission is granted. To capture another app, tap "Record Any App," choose "PixRec Broadcast" in Apple's ReplayKit picker, and tap Start Broadcast. Return to PixRec to finish. No sample file is required.
+
+Optional account sign-in is used only for cloud-linked features and is not required for review. Please use Guest access; no reviewer credentials or sample files are required. iOS account registration is not offered in this build. For an authenticated account, deletion is Settings > Account > Delete Account; it removes the PixRec account, uploaded recordings, share links, and associated data. Apple subscriptions are managed separately through the App Store.
+
+Paid features: Settings > Billing & Plans. Purchases use Apple's sandbox sheet, and Restore Purchases is available on the same screen. All in-app purchase products shown in the submitted build must be submitted with this app version.
+
+4. EXTERNAL SERVICES AND PLATFORMS
+Apple ReplayKit (screen/broadcast capture), AVFoundation/Photos (camera, microphone, export), StoreKit/App Store (purchases), Qonversion (subscription entitlements and restoration), PixRec API (account/cloud features), object storage and PostgreSQL database (uploaded media/account data), and Groq or Google Gemini (user-requested AI processing). GitHub hosts the public support and privacy pages.
+
+5. REGIONAL AVAILABILITY
+The same app features and content are intended to function consistently in all available regions. Storefront currency, tax, product availability, and Apple purchase UI may vary by region. AI or cloud features require internet access and may depend on external-service availability.
+
+6. REGULATED INDUSTRIES / THIRD-PARTY MATERIAL
+PixRec is a general-purpose productivity and media tool. It is not intended for healthcare, finance, legal, gambling, or another highly regulated service. It does not provide protected third-party catalogs or licensed media. Users are responsible for having permission to record and share their own content; no additional authorization documentation is applicable.
+
+Support: https://github.com/HectorTa1989/PixelRec/blob/main/SUPPORT.md
+Privacy: https://github.com/HectorTa1989/PixelRec/blob/main/PRIVACY.md

@@ -14,11 +14,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pixelrec.R
 import com.pixelrec.ui.theme.*
 
 @Composable
@@ -54,22 +57,19 @@ fun LoginScreen(
         ) {
             Spacer(Modifier.height(60.dp))
 
-            // Logo
-            Box(
+            Image(
+                painter = painterResource(id = R.drawable.app_logo),
+                contentDescription = "PixRec logo",
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(72.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Brush.linearGradient(listOf(Brand400, AccentIndigo))),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Default.Videocam, contentDescription = null,
-                    tint = Color.White, modifier = Modifier.size(36.dp))
-            }
+                    .size(96.dp)
+                    .clip(RoundedCornerShape(22.dp)),
+            )
 
             Spacer(Modifier.height(24.dp))
 
             Text(
-                text = "Welcome to PixelRec",
+                text = "Welcome to PixRec",
                 style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                 color = TextPrimary,
             )
@@ -147,54 +147,6 @@ fun LoginScreen(
             }
 
             Spacer(Modifier.height(16.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                HorizontalDivider(modifier = Modifier.weight(1f), color = Surface500)
-                Text(
-                    text = " OR ",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted,
-                    modifier = Modifier.padding(horizontal = 8.dp)
-                )
-                HorizontalDivider(modifier = Modifier.weight(1f), color = Surface500)
-            }
-
-            Spacer(Modifier.height(16.dp))
-
-            // Social Buttons Row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                // Google Sign In
-                OutlinedButton(
-                    onClick = { vm.loginWithOAuth("google", "google_vip@pixelrec.com", "Google VIP User") },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimary),
-                    border = BorderStroke(1.dp, Surface500)
-                ) {
-                    Text("🌐 Google", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
-                }
-
-                // Apple Sign In
-                OutlinedButton(
-                    onClick = { vm.loginWithOAuth("apple", "apple_pro@pixelrec.com", "Apple Pro User") },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimary),
-                    border = BorderStroke(1.dp, Surface500)
-                ) {
-                    Text("🍎 Apple", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
-                }
-            }
 
             Spacer(Modifier.height(24.dp))
 

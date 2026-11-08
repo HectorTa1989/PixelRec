@@ -2,8 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
     <key>CFBundleName</key>
-    <string>PixelRec</string>
+    <string>PixRec</string>
+    <key>CFBundleDisplayName</key>
+    <string>PixRec</string>
     <key>CFBundleIdentifier</key>
     <string>com.pixelrec.app</string>
     <key>CFBundleVersion</key>
@@ -30,16 +34,16 @@
 
     <!-- ── Privacy Usage Descriptions ─────────────────────────────────── -->
     <key>NSMicrophoneUsageDescription</key>
-    <string>PixelRec uses the microphone to capture your voice during screen recordings.</string>
+    <string>PixRec uses the microphone to capture your voice during screen recordings.</string>
 
     <key>NSCameraUsageDescription</key>
-    <string>PixelRec uses the camera for the webcam overlay during screen recordings.</string>
+    <string>PixRec uses the camera for the webcam overlay during screen recordings.</string>
 
     <key>NSPhotoLibraryUsageDescription</key>
-    <string>PixelRec saves recordings to your photo library when you choose to export them.</string>
+    <string>PixRec saves recordings to your photo library when you choose to export them.</string>
 
     <key>NSPhotoLibraryAddUsageDescription</key>
-    <string>PixelRec saves recordings to your photo library when you choose to export them.</string>
+    <string>PixRec saves recordings to your photo library when you choose to export them.</string>
 
     <!-- The app uses only exempt encryption supplied by Apple's operating systems (HTTPS/TLS). -->
     <key>ITSAppUsesNonExemptEncryption</key>

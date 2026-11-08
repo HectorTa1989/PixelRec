@@ -212,10 +212,10 @@ function createDownloadingUpdateToastPayload(
 		phase: "downloading",
 		detail:
 			normalizedProgress >= 100
-				? "Finishing the update download. PixelRec will restart as soon as the installer is ready."
+				? "Finishing the update download. PixRec will restart as soon as the installer is ready."
 				: remainingMb !== null
-					? `${remainingMb.toFixed(1)} MB left before PixelRec restarts.`
-					: "Downloading the update now. PixelRec will restart when it finishes.",
+					? `${remainingMb.toFixed(1)} MB left before PixRec restarts.`
+					: "Downloading the update now. PixRec will restart when it finishes.",
 		delayMs: UPDATE_REMINDER_DELAY_MS,
 		progressPercent: normalizedProgress,
 		transferredBytes,
@@ -412,7 +412,7 @@ export async function downloadAvailableUpdate(
 	setUpdateStatusSummary({
 		status: "downloading",
 		availableVersion,
-		detail: `Downloading PixelRec ${availableVersion}`,
+		detail: `Downloading PixRec ${availableVersion}`,
 	});
 	emitUpdateToastState(
 		sendToRenderer,
@@ -524,7 +524,7 @@ async function showAvailableUpdateDialog(
 	const result = await showMessageBox(getMainWindow, {
 		type: "info",
 		title: "Update Available",
-		message: `PixelRec ${version} is available.`,
+		message: `PixRec ${version} is available.`,
 		detail: "Install and restart now, or remind me later.",
 		buttons: ["Install & Restart", "Later"],
 		defaultId: 0,
@@ -550,8 +550,8 @@ async function showDownloadedUpdateDialog(
 		type: "info",
 		title: "Update Ready",
 		message: isPreview
-			? `PixelRec ${version} is ready to install.`
-			: `PixelRec ${version} has been downloaded.`,
+			? `PixRec ${version} is ready to install.`
+			: `PixRec ${version} has been downloaded.`,
 		detail: isPreview
 			? "Development preview of the native update prompt. No real update will be installed."
 			: "Install and restart now, or remind me later.",
@@ -674,7 +674,7 @@ export function setupAutoUpdates(
 		setUpdateStatusSummary({
 			status: "available",
 			availableVersion: info.version,
-			detail: `PixelRec ${info.version} is available.`,
+			detail: `PixRec ${info.version} is available.`,
 		});
 		if (skippedVersion === info.version) {
 			manualCheckRequested = false;
@@ -704,7 +704,7 @@ export function setupAutoUpdates(
 		setUpdateStatusSummary({
 			status: "up-to-date",
 			availableVersion: null,
-			detail: `PixelRec ${app.getVersion()} is up to date.`,
+			detail: `PixRec ${app.getVersion()} is up to date.`,
 		});
 		clearVisibleUpdateToast(sendToRenderer);
 		manualCheckRequested = false;
@@ -719,7 +719,7 @@ export function setupAutoUpdates(
 		setUpdateStatusSummary({
 			status: "downloading",
 			availableVersion,
-			detail: `Downloading PixelRec ${availableVersion}`,
+			detail: `Downloading PixRec ${availableVersion}`,
 		});
 		writeUpdaterLog(
 			`Download progress for ${availableVersion}: ${progress.percent.toFixed(1)}%`,
@@ -775,7 +775,7 @@ export function setupAutoUpdates(
 		setUpdateStatusSummary({
 			status: "ready",
 			availableVersion: info.version,
-			detail: `PixelRec ${info.version} is ready to install.`,
+			detail: `PixRec ${info.version} is ready to install.`,
 		});
 		clearDeferredReminderTimer();
 

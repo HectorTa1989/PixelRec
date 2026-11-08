@@ -218,14 +218,12 @@ class ScreenRecorderService : Service() {
             setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
 
             if (includeMic) {
-                if (losslessAudio && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    setAudioEncoder(7) // MediaRecorder.AudioEncoder.FLAC is 7 on API 29+
-                    setAudioSamplingRate(48000)
-                } else {
-                    setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-                    setAudioSamplingRate(44100)
-                    setAudioEncodingBitRate(if (losslessAudio) 320_000 else 128_000)
-                }
+                // MediaRecorder does not expose a supported FLAC encoder for
+                // MP4 output. Use high-bitrate AAC for the quality preset
+                // instead of relying on the invalid hard-coded constant 7.
+                setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+                setAudioSamplingRate(if (losslessAudio) 48_000 else 44_100)
+                setAudioEncodingBitRate(if (losslessAudio) 320_000 else 128_000)
             }
 
             setVideoEncoder(MediaRecorder.VideoEncoder.H264)
@@ -269,7 +267,7 @@ class ScreenRecorderService : Service() {
                 "Screen Recording",
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "PixelRec is recording your screen"
+                description = "PixRec is recording your screen"
                 setShowBadge(false)
             }
             getSystemService(NotificationManager::class.java)
@@ -288,7 +286,7 @@ class ScreenRecorderService : Service() {
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Recording in progress")
-            .setContentText("Tap to return to PixelRec")
+            .setContentText("Tap to return to PixRec")
             .setSmallIcon(R.drawable.ic_record)
             .setOngoing(true)
             .setCategory(Notification.CATEGORY_SERVICE)

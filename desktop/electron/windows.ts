@@ -900,7 +900,7 @@ export function createEditorWindow(): BrowserWindow {
 		resizable: true,
 		alwaysOnTop: false,
 		skipTaskbar: false,
-		title: "PixelRec",
+		title: "PixRec",
 		show: false,
 		backgroundColor: "#000000",
 		webPreferences: {

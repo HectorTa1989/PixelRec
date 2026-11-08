@@ -69,7 +69,7 @@ struct SplashView: View {
                             endPoint: .bottomTrailing
                         )
                     )
-                Text("PixelRec")
+                Text("PixRec")
                     .font(.title.bold())
                     .foregroundColor(.textPrimary)
                 ProgressView()

@@ -25,23 +25,15 @@ struct LoginView: View {
                 VStack(spacing: 0) {
                     Spacer().frame(height: 80)
 
-                    // Logo
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 24)
-                            .fill(LinearGradient(
-                                colors: [.brand, .brandIndigo],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ))
-                            .frame(width: 80, height: 80)
-                        Image(systemName: "video.fill")
-                            .font(.system(size: 36))
-                            .foregroundColor(.white)
-                    }
+                    Image("AppLogo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 96, height: 96)
+                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
 
                     Spacer().frame(height: 24)
 
-                    Text("Welcome to PixelRec")
+                    Text("Welcome to PixRec")
                         .font(.title.bold())
                         .foregroundColor(.textPrimary)
 
@@ -111,53 +103,6 @@ struct LoginView: View {
                     .disabled(email.isEmpty || password.isEmpty || isLoading)
                     .padding(.horizontal, 32)
 
-                    HStack {
-                        VStack { Divider().background(Color.surfaceBorder) }
-                        Text("OR")
-                            .font(.caption)
-                            .foregroundColor(.textMuted)
-                            .padding(.horizontal, 8)
-                        VStack { Divider().background(Color.surfaceBorder) }
-                    }
-                    .padding(.horizontal, 32)
-                    .padding(.vertical, 16)
-
-                    // Social login row
-                    HStack(spacing: 12) {
-                        Button {
-                            Task { await signInOAuth(provider: "google", email: "google_vip@pixelrec.com", name: "Google VIP User") }
-                        } label: {
-                            Text("🌐 Google")
-                                .font(.subheadline.bold())
-                                .foregroundColor(.textPrimary)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 48)
-                                .background(Color.surface)
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(Color.surfaceBorder, lineWidth: 1)
-                                )
-                        }
-
-                        Button {
-                            Task { await signInOAuth(provider: "apple", email: "apple_pro@pixelrec.com", name: "Apple Pro User") }
-                        } label: {
-                            Text("🍎 Apple")
-                                .font(.subheadline.bold())
-                                .foregroundColor(.textPrimary)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 48)
-                                .background(Color.surface)
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(Color.surfaceBorder, lineWidth: 1)
-                                )
-                        }
-                    }
-                    .padding(.horizontal, 32)
-
                     Button {
                         authManager.continueAsGuest()
                     } label: {
@@ -190,17 +135,6 @@ struct LoginView: View {
         isLoading = false
     }
 
-    private func signInOAuth(provider: String, email: String, name: String) async {
-        isLoading = true
-        errorMessage = nil
-        do {
-            let response = try await PixelRecAPIClient.shared.oauthLogin(provider: provider, email: email, name: name)
-            await authManager.saveSession(token: response.accessToken, user: response.user)
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-        isLoading = false
-    }
 }
 
 // ── Reusable field components ─────────────────────────────────────────────────

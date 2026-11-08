@@ -87,7 +87,7 @@ fun EditorScreen(
             },
             text = {
                 Text(
-                    text = "The feature '$upgradeFeatureName' is exclusive to PixelRec VIP & Pro users. Upgrade now to get 1080p/4K recordings, FaceCam overlays, no watermarks, cloud storage, and AI features!",
+                    text = "The feature '$upgradeFeatureName' is exclusive to PixRec VIP & Pro users. Upgrade now to get 1080p/4K recordings, FaceCam overlays, no watermarks, cloud storage, and AI features!",
                     color = TextSecondary
                 )
             },
@@ -124,7 +124,7 @@ fun EditorScreen(
                     Spacer(Modifier.height(32.dp))
                     Icon(Icons.Default.Stars, contentDescription = null, tint = Brand400, modifier = Modifier.size(72.dp))
                     Spacer(Modifier.height(16.dp))
-                    Text("PixelRec Premium", style = MaterialTheme.typography.headlineMedium, color = TextPrimary, fontWeight = FontWeight.Bold)
+                    Text("PixRec Premium", style = MaterialTheme.typography.headlineMedium, color = TextPrimary, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
                     Text("Ad ends in $interstitialCountdown seconds...", color = TextMuted)
                     
@@ -142,7 +142,7 @@ fun EditorScreen(
                 
                 val localPath = state.recording?.rawUrl
                 if (localPath != null && !localPath.startsWith("http")) {
-                    MediaExporter.exportToGallery(context, localPath, state.recording?.title ?: "PixelRec Video")
+                    MediaExporter.exportToGallery(context, localPath, state.recording?.title ?: "PixRec Video")
                 }
                 
                 showInterstitial = false
@@ -313,7 +313,7 @@ fun EditorScreen(
                         Spacer(Modifier.width(12.dp))
                         Column {
                             Text("Watermark Active", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), color = Error)
-                            Text("A 'Created with PixelRec' watermark will be added to exported video. Upgrade to remove.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                            Text("A 'Created with PixRec' watermark will be added to exported video. Upgrade to remove.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                         }
                     }
                 }

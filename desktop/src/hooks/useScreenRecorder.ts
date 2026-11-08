@@ -572,8 +572,8 @@ export function useScreenRecorder(): UseScreenRecorderReturn {
 			await window.electronAPI.openScreenRecordingPreferences();
 			alert(
 				options.startup
-					? "PixelRec needs Screen Recording permission before you start. System Settings has been opened. After enabling it, quit and reopen PixelRec."
-					: "Screen Recording permission is still missing. System Settings has been opened again. Enable it, then quit and reopen PixelRec before recording.",
+					? "PixRec needs Screen Recording permission before you start. System Settings has been opened. After enabling it, quit and reopen PixRec."
+					: "Screen Recording permission is still missing. System Settings has been opened again. Enable it, then quit and reopen PixRec before recording.",
 			);
 			return false;
 		}
@@ -595,8 +595,8 @@ export function useScreenRecorder(): UseScreenRecorderReturn {
 		await window.electronAPI.openAccessibilityPreferences();
 		alert(
 			options.startup
-				? "PixelRec also needs Accessibility permission for cursor tracking. System Settings has been opened. After enabling it, quit and reopen PixelRec."
-				: "Accessibility permission is still missing. System Settings has been opened again. Enable it, then quit and reopen PixelRec before recording.",
+				? "PixRec also needs Accessibility permission for cursor tracking. System Settings has been opened. After enabling it, quit and reopen PixRec."
+				: "Accessibility permission is still missing. System Settings has been opened again. Enable it, then quit and reopen PixRec before recording.",
 		);
 
 		return false;
@@ -1891,7 +1891,7 @@ export function useScreenRecorder(): UseScreenRecorderReturn {
 					cursorPresentation.nativeCaptureUnavailable;
 				if (cursorPresentation.nativeCaptureUnavailable) {
 					console.warn(
-						"Linux portal did not confirm cursor-hidden capture; disabling PixelRec cursor overlay for this recording.",
+						"Linux portal did not confirm cursor-hidden capture; disabling PixRec cursor overlay for this recording.",
 						{
 							actualCursor,
 							requestedCursor: browserCursorPolicy.streamCursor,
