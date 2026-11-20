@@ -1,1 +1,1 @@
-https://github.com/HectorTa1989/PixelRec/blob/main/SUPPORT.md
+https://github.com/HectorTa1989/PixelRec/blob/codex/ios-release-scaffold/SUPPORT.md
