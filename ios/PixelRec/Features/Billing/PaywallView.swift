@@ -67,6 +67,8 @@ final class PaywallViewModel: ObservableObject {
     @Published var selectedTier: PlanTier = PlanTier.all[0]
     @Published var isAnnual = false
     @Published var isLoading = false
+    @Published private(set) var availableProductIDs = Set<String>()
+    @Published private(set) var productsLoaded = false
     @Published var alert: AlertContent?
     @Published var purchaseSuccess = false
 
@@ -78,6 +80,21 @@ final class PaywallViewModel: ObservableObject {
 
     var activeProductId: String {
         isAnnual ? selectedTier.annualProductId : selectedTier.monthlyProductId
+    }
+
+    var isSelectedProductAvailable: Bool {
+        availableProductIDs.contains(activeProductId)
+    }
+
+    func loadProducts() {
+        Task {
+            do {
+                availableProductIDs = try await QonversionService.shared.availableProductIDs()
+            } catch {
+                availableProductIDs = []
+            }
+            productsLoaded = true
+        }
     }
 
     func purchase() {
@@ -181,6 +198,9 @@ struct PaywallView: View {
         .onChange(of: vm.purchaseSuccess) { success in
             if success { dismiss() }
         }
+        .task {
+            vm.loadProducts()
+        }
     }
 
     // MARK: Subviews
@@ -260,8 +280,15 @@ struct PaywallView: View {
                 )
                 .clipShape(RoundedRectangle(cornerRadius: 14))
             }
-            .disabled(vm.isLoading)
+            .disabled(vm.isLoading || !vm.productsLoaded || !vm.isSelectedProductAvailable)
             .buttonStyle(.plain)
+
+            if vm.productsLoaded && !vm.isSelectedProductAvailable {
+                Text("This plan is not available in the App Store yet.")
+                    .font(.caption)
+                    .foregroundColor(.textMuted)
+                    .multilineTextAlignment(.center)
+            }
 
             Text(
                 vm.isAnnual
