@@ -60,3 +60,15 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: NO
         SKIP_INSTALL: YES
+
+  PixelRecUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: PixelRecUITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pixelrec.app.uitests
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: PixelRec
