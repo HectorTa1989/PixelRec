@@ -9,7 +9,12 @@ final class PaywallScreenshotTests: XCTestCase {
 
         let screenshot = XCUIScreen.main.screenshot()
         let output = ProcessInfo.processInfo.environment["PAYWALL_SCREENSHOT_PATH"]
-            ?? "Paywall-Review.png"
-        try? screenshot.pngRepresentation.write(to: URL(fileURLWithPath: output))
+            ?? "/tmp/Paywall-Review.png"
+        do {
+            try screenshot.pngRepresentation.write(to: URL(fileURLWithPath: output), options: .atomic)
+            XCTAssertTrue(FileManager.default.fileExists(atPath: output))
+        } catch {
+            XCTFail("Could not write paywall screenshot: \(error.localizedDescription)")
+        }
     }
 }
