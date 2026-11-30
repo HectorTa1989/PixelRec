@@ -23,5 +23,5 @@ The same app features and content are intended to function consistently in all a
 6. REGULATED INDUSTRIES / THIRD-PARTY MATERIAL
 PixRec is a general-purpose productivity and media tool. It is not intended for healthcare, finance, legal, gambling, or another highly regulated service. It does not provide protected third-party catalogs or licensed media. Users are responsible for having permission to record and share their own content; no additional authorization documentation is applicable.
 
-Support: https://github.com/HectorTa1989/PixelRec/blob/main/SUPPORT.md
+Support: https://github.com/HectorTa1989/PixelRec/blob/codex/ios-release-scaffold/SUPPORT.md
 Privacy: https://github.com/HectorTa1989/PixelRec/blob/main/PRIVACY.md

@@ -1,0 +1,68 @@
+name: Build macOS app for App Store Connect
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ios/**"
+      - ".github/workflows/macos-release.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    name: Archive macOS Catalyst app and upload package
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    env:
+      APPLE_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      APPLE_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      APPLE_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '26.0'
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        working-directory: ios
+        run: xcodegen generate --spec project.yml
+      - name: Install App Store Connect key
+        shell: bash
+        run: |
+          test -n "$APPLE_KEY_ID" && test -n "$APPLE_ISSUER_ID" && test -n "$APPLE_PRIVATE_KEY" && test -n "$APPLE_TEAM_ID"
+          mkdir -p "$RUNNER_TEMP/asc"
+          printf '%s' "$APPLE_PRIVATE_KEY" > "$RUNNER_TEMP/asc/AuthKey_${APPLE_KEY_ID}.p8"
+          chmod 600 "$RUNNER_TEMP/asc/AuthKey_${APPLE_KEY_ID}.p8"
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/asc/AuthKey_${APPLE_KEY_ID}.p8" >> "$GITHUB_ENV"
+      - name: Generate macOS Catalyst archive
+        working-directory: ios
+        run: |
+          xcodebuild archive -project PixelRec.xcodeproj -scheme PixelRec -configuration Release \
+            -destination 'generic/platform=macOS,variant=Mac Catalyst' \
+            -archivePath "$RUNNER_TEMP/PixRec-macOS.xcarchive" \
+            -allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$APPLE_KEY_ID" -authenticationKeyIssuerID "$APPLE_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
+      - name: Export signed macOS package
+        working-directory: ios
+        run: |
+          mkdir -p "$RUNNER_TEMP/PixRec-macOS-export"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/PixRec-macOS.xcarchive" \
+            -exportPath "$RUNNER_TEMP/PixRec-macOS-export" \
+            -exportOptionsPlist ExportOptions.plist -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$APPLE_KEY_ID" \
+            -authenticationKeyIssuerID "$APPLE_ISSUER_ID"
+          find "$RUNNER_TEMP/PixRec-macOS-export" -type f -maxdepth 2 -print
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PixRec-macOS-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/PixRec-macOS-export/**/*.pkg
+            ${{ runner.temp }}/PixRec-macOS-export/**/*.dmg
+          if-no-files-found: error
+          retention-days: 14

@@ -41,6 +41,10 @@ struct RootView: View {
     @EnvironmentObject var authManager: AuthManager
 
     var body: some View {
+        if ProcessInfo.processInfo.arguments.contains("--review-screenshot") {
+            NavigationStack { PaywallView() }
+                .preferredColorScheme(.dark)
+        } else {
         Group {
             switch authManager.authState {
             case .loading:
@@ -52,6 +56,7 @@ struct RootView: View {
             }
         }
         .animation(.easeInOut(duration: 0.3), value: authManager.authState)
+        }
     }
 }
 

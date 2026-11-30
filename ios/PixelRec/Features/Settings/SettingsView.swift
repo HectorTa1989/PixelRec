@@ -59,7 +59,7 @@ struct SettingsView: View {
                                 SettingsRow(icon: "hand.raised.fill", title: "Privacy Policy", showChevron: true)
                             }
                             Divider().background(Color.surfaceBorder).padding(.leading, 48)
-                            Link(destination: URL(string: "https://github.com/HectorTa1989/PixelRec/blob/main/SUPPORT.md")!) {
+                            Link(destination: URL(string: "https://github.com/HectorTa1989/PixelRec/blob/codex/ios-release-scaffold/SUPPORT.md")!) {
                                 SettingsRow(icon: "questionmark.circle.fill", title: "Support", showChevron: true)
                             }
                         }

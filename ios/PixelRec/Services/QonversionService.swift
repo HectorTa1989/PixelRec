@@ -37,6 +37,7 @@ enum QonversionServiceError: LocalizedError {
 
 protocol BillingServiceProtocol {
     var entitlements: [String: Bool] { get async }
+    func availableProductIDs() async throws -> Set<String>
     func purchase(productId: String) async throws
     func restore() async throws
     func identify(userId: String) async
@@ -74,6 +75,14 @@ actor QonversionService: BillingServiceProtocol {
                 return [:]
             }
         }
+    }
+
+    /// Fetch the products currently returned by App Store Connect through
+    /// Qonversion. The paywall uses this before enabling a purchase button so
+    /// customers are never sent into a purchase flow for an unconfigured SKU.
+    func availableProductIDs() async throws -> Set<String> {
+        let products = try await Qonversion.shared().products()
+        return Set(products.keys)
     }
 
     func purchase(productId: String) async throws {

@@ -1,0 +1,38 @@
+name: Render interactive MacBook demo video
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "demo/**"
+      - ".github/workflows/demo-video.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: demo/package-lock.json
+      - name: Install Remotion dependencies
+        run: npm ci
+      - name: Render 1920x1080 demo with touch and mouse highlights
+        run: npm run render
+      - name: Verify rendered video
+        run: test -s PixelRec-mobile-demo.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PixRec-macbook-demo-${{ github.run_number }}
+          path: demo/PixelRec-mobile-demo.mp4
+          if-no-files-found: error
+          retention-days: 14
