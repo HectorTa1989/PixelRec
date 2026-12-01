@@ -107,3 +107,6 @@ desktop/recordings/
 
 # Scripts
 Scripts/
+
+# Apple signing material (keep local / in CI secrets only)
+ios/secrets/
