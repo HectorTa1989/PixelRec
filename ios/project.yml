@@ -45,6 +45,10 @@ targets:
         # no generic macOS destination to archive.
         SUPPORTS_MACCATALYST: YES
         SUPPORTED_PLATFORMS: "iphoneos macosx"
+        # New Catalyst apps share the iOS bundle ID.  Explicitly retaining it
+        # prevents Xcode from searching for the legacy maccatalyst.* App ID.
+        "PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]": com.pixelrec.app
+        "CODE_SIGN_IDENTITY[sdk=macosx*]": "Apple Distribution"
     dependencies:
       - package: Qonversion
         product: Qonversion
