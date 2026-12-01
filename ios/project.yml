@@ -45,12 +45,14 @@ targets:
         # no generic macOS destination to archive.
         SUPPORTS_MACCATALYST: YES
         SUPPORTED_PLATFORMS: "iphoneos macosx"
-        DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: YES
     dependencies:
       - package: Qonversion
         product: Qonversion
       - target: PixelRecBroadcast
         embed: true
+        # ReplayKit Broadcast Upload extensions are iOS-only.  Do not make
+        # the Catalyst archive attempt to sign/embed this iOS extension.
+        platformFilter: iOS
 
   PixelRecBroadcast:
     type: app-extension
