@@ -40,7 +40,7 @@ jobs:
       - name: Generate macOS Catalyst archive
         working-directory: ios
         run: |
-          xcodebuild archive -project PixelRec.xcodeproj -scheme PixelRec -configuration Release \
+          xcodebuild archive -project PixelRec.xcodeproj -target PixelRec -configuration Release \
             -destination 'platform=macOS,arch=arm64' \
             -archivePath "$RUNNER_TEMP/PixRec-macOS.xcarchive" \
             -allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" \
