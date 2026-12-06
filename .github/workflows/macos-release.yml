@@ -41,7 +41,7 @@ jobs:
         working-directory: ios
         run: |
           xcodebuild archive -project PixelRec.xcodeproj -scheme PixelRec -configuration Release \
-            -destination 'generic/platform=macOS,variant=Mac Catalyst' \
+            -destination 'generic/platform=macOS' \
             -archivePath "$RUNNER_TEMP/PixRec-macOS.xcarchive" \
             -allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" \
             -authenticationKeyID "$APPLE_KEY_ID" -authenticationKeyIssuerID "$APPLE_ISSUER_ID" \
