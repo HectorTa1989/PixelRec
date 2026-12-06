@@ -8,6 +8,8 @@
     <string>upload</string>
     <key>signingStyle</key>
     <string>automatic</string>
+    <key>teamID</key>
+    <string>TEAM_ID_PLACEHOLDER</string>
     <key>manageAppVersionAndBuildNumber</key>
     <false/>
     <key>stripSwiftSymbols</key>
