@@ -6,10 +6,8 @@ on:
     paths:
       - "ios/**"
       - ".github/workflows/macos-release.yml"
-
 permissions:
   contents: read
-
 jobs:
   archive:
     name: Archive macOS Catalyst app and upload package
@@ -36,9 +34,9 @@ jobs:
         run: |
           test -n "$APPLE_KEY_ID" && test -n "$APPLE_ISSUER_ID" && test -n "$APPLE_PRIVATE_KEY" && test -n "$APPLE_TEAM_ID"
           mkdir -p "$RUNNER_TEMP/asc"
-          printf '%s' "$APPLE_PRIVATE_KEY" > "$RUNNER_TEMP/asc/AuthKey_${APPLE_KEY_ID}.p8"
-          chmod 600 "$RUNNER_TEMP/asc/AuthKey_${APPLE_KEY_ID}.p8"
-          echo "ASC_KEY_PATH=$RUNNER_TEMP/asc/AuthKey_${APPLE_KEY_ID}.p8" >> "$GITHUB_ENV"
+          printf '%s' "$APPLE_PRIVATE_KEY" > "$RUNNER_TEMP/asc/AuthKey_$APPLE_KEY_ID.p8"
+          chmod 600 "$RUNNER_TEMP/asc/AuthKey_$APPLE_KEY_ID.p8"
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/asc/AuthKey_$APPLE_KEY_ID.p8" >> "$GITHUB_ENV"
       - name: Generate macOS Catalyst archive
         working-directory: ios
         run: |
@@ -66,3 +64,22 @@ jobs:
             ${{ runner.temp }}/PixRec-macOS-export/**/*.dmg
           if-no-files-found: error
           retention-days: 14
+      - name: Upload macOS package to App Store Connect
+        working-directory: ios
+        shell: bash
+        run: |
+          package_path="$(find "$RUNNER_TEMP/PixRec-macOS-export" -maxdepth 2 -type f -name '*.pkg' -print -quit)"
+          test -n "$package_path"
+          key_dir="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$key_dir"
+          cp "$ASC_KEY_PATH" "$key_dir/AuthKey_$APPLE_KEY_ID.p8"
+          chmod 600 "$key_dir/AuthKey_$APPLE_KEY_ID.p8"
+          xcrun altool --upload-app --file "$package_path" --type macos --apiKey "$APPLE_KEY_ID" --apiIssuer "$APPLE_ISSUER_ID"
+      - name: Upload release logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-release-logs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/upload.log
+          if-no-files-found: ignore
+          retention-days: 7
