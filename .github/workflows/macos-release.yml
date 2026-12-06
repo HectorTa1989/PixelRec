@@ -46,6 +46,19 @@ jobs:
             -allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" \
             -authenticationKeyID "$APPLE_KEY_ID" -authenticationKeyIssuerID "$APPLE_ISSUER_ID" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
+      - name: Inject macOS entitlements into archive
+        working-directory: ios
+        run: |
+          cat > "$RUNNER_TEMP/PixRec-macOS.entitlements" <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>com.apple.security.app-sandbox</key><true/>
+            <key>com.apple.security.network.client</key><true/>
+          </dict></plist>
+          EOF
+          app_path="$RUNNER_TEMP/PixRec-macOS.xcarchive/Products/Applications/PixelRec.app"
+          codesign --force --deep --sign - --entitlements "$RUNNER_TEMP/PixRec-macOS.entitlements" "$app_path"
       - name: Export signed macOS package
         working-directory: ios
         run: |
