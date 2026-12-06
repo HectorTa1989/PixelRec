@@ -49,6 +49,7 @@ targets:
         product: Qonversion
       - target: PixelRecBroadcast
         embed: true
+        platformFilter: iOS
 
   PixelRecBroadcast:
     type: app-extension
