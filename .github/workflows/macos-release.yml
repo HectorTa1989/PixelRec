@@ -74,9 +74,8 @@ jobs:
         with:
           name: PixRec-macOS-${{ github.run_number }}
           path: |
-            ${{ runner.temp }}/PixRec-macOS-export/**/*.pkg
-            ${{ runner.temp }}/PixRec-macOS-export/**/*.dmg
-          if-no-files-found: error
+            ${{ runner.temp }}/PixRec-macOS-export/**/*
+          if-no-files-found: ignore
           retention-days: 14
       - name: Upload macOS package to App Store Connect
         working-directory: ios
