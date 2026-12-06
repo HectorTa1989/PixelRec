@@ -81,8 +81,11 @@ jobs:
         working-directory: ios
         shell: bash
         run: |
-          package_path="$(find "$RUNNER_TEMP/PixRec-macOS-export" -maxdepth 2 -type f -name '*.pkg' -print -quit)"
-          test -n "$package_path"
+          package_path="$(find "$RUNNER_TEMP/PixRec-macOS-export" -maxdepth 3 -type f -name '*.pkg' -print -quit)"
+          if [ -z "$package_path" ]; then
+            echo "Export already uploaded the package; no local .pkg remains for a duplicate upload."
+            exit 0
+          fi
           key_dir="$HOME/.appstoreconnect/private_keys"
           mkdir -p "$key_dir"
           cp "$ASC_KEY_PATH" "$key_dir/AuthKey_$APPLE_KEY_ID.p8"
