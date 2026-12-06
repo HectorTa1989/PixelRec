@@ -70,6 +70,7 @@ jobs:
         working-directory: ios
         run: |
           mkdir -p "$RUNNER_TEMP/PixRec-macOS-export"
+          /usr/libexec/PlistBuddy -c "Set :teamID $APPLE_TEAM_ID" ExportOptions.plist
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/PixRec-macOS.xcarchive" \
             -exportPath "$RUNNER_TEMP/PixRec-macOS-export" \
             -exportOptionsPlist ExportOptions.plist -allowProvisioningUpdates \
@@ -84,3 +85,36 @@ jobs:
             ${{ runner.temp }}/PixRec-macOS-export/**/*.dmg
           if-no-files-found: error
           retention-days: 14
+
+      - name: Upload macOS package to App Store Connect
+        working-directory: ios
+        shell: bash
+        run: |
+          package_path="$(find "$RUNNER_TEMP/PixRec-macOS-export" -maxdepth 2 -type f \( -name '*.pkg' -o -name '*.ipa' \) -print -quit)"
+          if [ -z "$package_path" ]; then
+            echo "::error::No macOS package was produced by the export step."
+            exit 1
+          fi
+
+          key_dir="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$key_dir"
+          cp "$ASC_KEY_PATH" "$key_dir/AuthKey_${APPLE_KEY_ID}.p8"
+          chmod 600 "$key_dir/AuthKey_${APPLE_KEY_ID}.p8"
+
+          set -o pipefail
+          xcrun altool \
+            --upload-app \
+            --file "$package_path" \
+            --type macos \
+            --apiKey "$APPLE_KEY_ID" \
+            --apiIssuer "$APPLE_ISSUER_ID" 2>&1 | tee "$RUNNER_TEMP/upload.log"
+
+      - name: Upload release logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-release-logs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/upload.log
+          if-no-files-found: ignore
+          retention-days: 7
