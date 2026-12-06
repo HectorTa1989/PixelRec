@@ -50,6 +50,7 @@ jobs:
         working-directory: ios
         run: |
           mkdir -p "$RUNNER_TEMP/PixRec-macOS-export"
+          /usr/libexec/PlistBuddy -c "Set :teamID $APPLE_TEAM_ID" ExportOptions.plist
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/PixRec-macOS.xcarchive" \
             -exportPath "$RUNNER_TEMP/PixRec-macOS-export" \
             -exportOptionsPlist ExportOptions.plist -allowProvisioningUpdates \
