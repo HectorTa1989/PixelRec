@@ -2,78 +2,25 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CFBundleIconName</key>
-	<string>AppIcon</string>
-    <key>CFBundleName</key>
-    <string>PixRec</string>
-    <key>CFBundleDisplayName</key>
-    <string>PixRec</string>
-    <key>CFBundleIdentifier</key>
-    <string>com.pixelrec.app</string>
-    <key>CFBundleVersion</key>
-    <string>$(CURRENT_PROJECT_VERSION)</string>
-    <key>CFBundleShortVersionString</key>
-    <string>$(MARKETING_VERSION)</string>
-    <key>CFBundlePackageType</key>
-    <string>APPL</string>
-    <key>CFBundleExecutable</key>
-    <string>$(EXECUTABLE_NAME)</string>
-    <key>LSRequiresIPhoneOS</key>
-    <true/>
-    <key>UISupportedInterfaceOrientations</key>
-    <array>
-        <string>UIInterfaceOrientationPortrait</string>
-        <string>UIInterfaceOrientationPortraitUpsideDown</string>
-        <string>UIInterfaceOrientationLandscapeLeft</string>
-        <string>UIInterfaceOrientationLandscapeRight</string>
-    </array>
-    <key>UILaunchStoryboardName</key>
-    <string>LaunchScreen</string>
-    <key>UIUserInterfaceStyle</key>
-    <string>Dark</string>
-
-    <!-- ── Privacy Usage Descriptions ─────────────────────────────────── -->
-    <key>NSMicrophoneUsageDescription</key>
-    <string>PixRec uses the microphone to capture your voice during screen recordings.</string>
-
-    <key>NSCameraUsageDescription</key>
-    <string>PixRec uses the camera for the webcam overlay during screen recordings.</string>
-
-    <key>NSPhotoLibraryUsageDescription</key>
-    <string>PixRec saves recordings to your photo library when you choose to export them.</string>
-
-    <key>NSPhotoLibraryAddUsageDescription</key>
-    <string>PixRec saves recordings to your photo library when you choose to export them.</string>
-
-    <!-- The app uses only exempt encryption supplied by Apple's operating systems (HTTPS/TLS). -->
-    <key>ITSAppUsesNonExemptEncryption</key>
-    <false/>
-
-    <!-- ── App Transport Security ──────────────────────────────────────── -->
-    <key>NSAppTransportSecurity</key>
-    <dict>
-        <key>NSAllowsArbitraryLoads</key>
-        <false/>
-        <key>NSExceptionDomains</key>
-        <dict>
-            <key>localhost</key>
-            <dict>
-                <key>NSExceptionAllowsInsecureHTTPLoads</key>
-                <true/>
-            </dict>
-        </dict>
-    </dict>
-
-    <!-- ── App Groups (Broadcast Extension shared container) ──────────── -->
-    <!-- Add "group.com.pixelrec.shared" in Xcode → Signing & Capabilities -->
-
-    <!-- ── Scene manifest ─────────────────────────────────────────────── -->
-    <key>UIApplicationSceneManifest</key>
-    <dict>
-        <key>UIApplicationSupportsMultipleScenes</key>
-        <false/>
-        <key>UISceneConfigurations</key>
-        <dict/>
-    </dict>
+ <key>CFBundleIconName</key><string>AppIcon</string>
+ <key>CFBundleName</key><string>PixRec</string>
+ <key>CFBundleDisplayName</key><string>PixRec</string>
+ <key>CFBundleIdentifier</key><string>com.pixelrec.app</string>
+ <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+ <key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
+ <key>CFBundlePackageType</key><string>APPL</string>
+ <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+ <key>LSRequiresIPhoneOS</key><true/>
+ <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+ <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationPortraitUpsideDown</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
+ <key>UILaunchStoryboardName</key><string>LaunchScreen</string>
+ <key>UIUserInterfaceStyle</key><string>Dark</string>
+ <key>NSMicrophoneUsageDescription</key><string>PixRec uses the microphone to capture your voice during screen recordings.</string>
+ <key>NSCameraUsageDescription</key><string>PixRec uses the camera for the webcam overlay during screen recordings.</string>
+ <key>NSPhotoLibraryUsageDescription</key><string>PixRec saves recordings to your photo library when you choose to export them.</string>
+ <key>NSPhotoLibraryAddUsageDescription</key><string>PixRec saves recordings to your photo library when you choose to export them.</string>
+ <key>ITSAppUsesNonExemptEncryption</key><false/>
+ <key>NSAppTransportSecurity</key><dict><key>NSAllowsArbitraryLoads</key><false/><key>NSExceptionDomains</key><dict><key>localhost</key><dict><key>NSExceptionAllowsInsecureHTTPLoads</key><true/></dict></dict></dict>
+ <key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/><key>UISceneConfigurations</key><dict/></dict>
 </dict>
 </plist>
