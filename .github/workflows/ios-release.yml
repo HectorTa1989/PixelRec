@@ -19,7 +19,7 @@ jobs:
     name: Archive, cloud sign, and upload
     # App Store Connect requires builds made with the iOS 26 SDK. Use the Intel
     # macOS 26 pool to provide Xcode 26 while avoiding the constrained arm64 pool.
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 60
     env:
       APPLE_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
