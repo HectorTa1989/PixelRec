@@ -7,7 +7,7 @@
     <key>destination</key>
     <string>upload</string>
     <key>signingStyle</key>
-    <string>manual</string>
+    <string>automatic</string>
     <key>teamID</key>
     <string>$(APPLE_TEAM_ID)</string>
     <key>manageAppVersionAndBuildNumber</key>
